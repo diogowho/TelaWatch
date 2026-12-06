@@ -1,7 +1,6 @@
+import { Colors } from "@/constants/theme";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useColorScheme } from "react-native";
-
-import { Colors } from "@/constants/theme";
 
 export default function AppTabs() {
   const scheme = useColorScheme();
@@ -24,7 +23,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="watchlist">
         <NativeTabs.Trigger.Label>Watchlist</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require("@/assets/images/tabIcons/explore.png")}
+          src={require("@/assets/images/tabIcons/watchlist.png")}
           renderingMode="template"
         />
       </NativeTabs.Trigger>
@@ -32,7 +31,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="schedule">
         <NativeTabs.Trigger.Label>Schedule</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require("@/assets/images/tabIcons/explore.png")}
+          src={require("@/assets/images/tabIcons/schedule.png")}
           renderingMode="template"
         />
       </NativeTabs.Trigger>
@@ -40,7 +39,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require("@/assets/images/tabIcons/explore.png")}
+          src={require("@/assets/images/tabIcons/profile.png")}
           renderingMode="template"
         />
       </NativeTabs.Trigger>
