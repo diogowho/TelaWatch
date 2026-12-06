@@ -1,5 +1,4 @@
 {
-  "$schema": "https://raw.githubusercontent.com/expo/expo/refs/heads/main/docs/public/static/schemas/unversioned/app-config-schema.json",
   "expo": {
     "name": "TelaWatch",
     "slug": "telawatch",
@@ -32,7 +31,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

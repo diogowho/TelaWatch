@@ -6,20 +6,20 @@ A cross-platform (iOS & Android) mobile app built with **Expo / React Native** t
 
 ## Tech stack & versions
 
-| Tool | Version |
-|---|---|
-| Node.js | v26.12.1 |
-| npm | 11.20.0 |
-| Expo SDK | 58 (`expo ~58.0.22`) |
-| React Native | 0.88.1 |
-| React | 19.3.0 |
-| TypeScript | ~6.0.3 |
+| Tool         | Version              |
+| ------------ | -------------------- |
+| Node.js      | v26.12.1             |
+| npm          | 11.20.0              |
+| Expo SDK     | 58 (`expo ~58.0.22`) |
+| React Native | 0.88.1               |
+| React        | 19.3.0               |
+| TypeScript   | ~6.0.3               |
 
 ## External libraries
 
 | Library | Purpose | Docs | License |
-|---|---|---|---|
-|TODO|TODO|TODO|TODO|
+| ------- | ------- | ---- | ------- |
+| TODO    | TODO    | TODO | TODO    |
 
 ---
 
@@ -58,8 +58,8 @@ npm run android  # expo start --android
 ## Design direction
 
 - Styled with **NativeWind** (Tailwind CSS for React Native), but the UI **must feel native to the platform**:
-  - **iOS** — close to Apple's *Liquid Glass* (translucency, blur, depth) using `expo-glass-effect` and SF Symbols via `expo-symbols`.
-  - **Android** — native *Material Design* (Material You dynamic color, ripples, elevation) using Material Symbols.
+  - **iOS** — close to Apple's _Liquid Glass_ (translucency, blur, depth) using `expo-glass-effect` and SF Symbols via `expo-symbols`.
+  - **Android** — native _Material Design_ (Material You dynamic color, ripples, elevation) using Material Symbols.
 - Light/dark mode follows the system (`userInterfaceStyle: "automatic"`).
 
 ---
