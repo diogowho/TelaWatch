@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
@@ -14,13 +15,22 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
   return (
     <View style={styles.card}>
       <View style={[styles.backdrop, { backgroundColor: media.posterColor }]}>
+        {media.backdropUrl && (
+          <Image
+            source={{ uri: media.backdropUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            transition={200}
+          />
+        )}
         <View style={styles.backdropOverlay}>
           <Text style={styles.eyebrow}>{t("home.featured")}</Text>
           <Text style={styles.title} numberOfLines={2}>
             {media.title}
           </Text>
           <Text style={styles.meta}>
-            {media.year} · {media.genre} · {media.rating.toFixed(1)}
+            {media.year > 0 ? media.year : "—"}
+            {media.genre ? ` · ${media.genre}` : ""} · {media.rating.toFixed(1)}
           </Text>
         </View>
       </View>
@@ -51,7 +61,7 @@ const styles = StyleSheet.create({
   backdropOverlay: {
     padding: 16,
     gap: 4,
-    // dark gradient so the white text stays readable over any poster colour
+    // dark gradient so the white text stays readable over any backdrop image
     experimental_backgroundImage:
       "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.75) 100%)",
   },

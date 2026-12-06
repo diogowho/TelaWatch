@@ -16,9 +16,15 @@ export default {
   "home.filters.all": "All",
   "home.filters.movies": "Movies",
   "home.filters.tv": "TV Shows",
+  "home.error": "Something went wrong. Check your connection and try again.",
+  "home.errorApiKey":
+    "Missing TMDB API key.",
+  "home.errorUnauthorized":
+    "Invalid TMDB API key.",
   "watchlist.title": "Watchlist",
   "schedule.title": "Schedule",
   "profile.title": "Profile",
 
   "common.comingSoon": "Coming soon",
+  "common.retry": "Retry",
 } as const;

@@ -1,14 +1,6 @@
-export type MediaType = "movie" | "tv";
+import type { MediaItem } from "@/types/media";
 
-export interface MediaItem {
-  id: string;
-  type: MediaType;
-  title: string;
-  year: number;
-  genre: string;
-  rating: number;
-  posterColor: string;
-}
+export type { MediaItem, MediaType } from "@/types/media";
 
 export interface Cinema {
   id: string;

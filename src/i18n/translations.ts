@@ -1,7 +1,7 @@
 import en from "./locales/en";
-import ptPT from "./locales/pt-PT";
+import pt from "./locales/pt";
 
-export const translations = { en, "pt-PT": ptPT } as const;
+export const translations = { en, pt } as const;
 
 export type Locale = keyof typeof translations;
 export type TranslationKey = keyof typeof en;

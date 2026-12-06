@@ -21,7 +21,7 @@ export const I18nContext = createContext<I18nContextValue | null>(null);
 
 function detectLocale(): Locale {
   const tag = getLocales()[0]?.languageTag ?? "";
-  return tag.toLowerCase().startsWith("pt") ? "pt-PT" : "en";
+  return tag.toLowerCase().startsWith("pt") ? "pt" : "en";
 }
 
 function translate(
