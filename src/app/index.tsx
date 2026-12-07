@@ -1,15 +1,15 @@
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
 import { Host, Icon } from "@expo/ui";
-import { Text as ComposeText, SearchBar } from "@expo/ui/jetpack-compose";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("For you");
+  const [location, setLocation] = useState("Lisboa");
 
   return (
     <ThemedView style={styles.container}>
@@ -35,7 +35,7 @@ export default function HomeScreen() {
             <Host matchContents>
               <Icon
                 name={Icon.select({
-                  ios: "bell.fill",
+                  ios: "bell",
                   android: require("@expo/material-symbols/notifications.xml"),
                 })}
                 size={23}
@@ -45,13 +45,26 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        <Host matchContents style={styles.searchBar}>
-          <SearchBar onSearch={(searchText) => setQuery(searchText)}>
-            <SearchBar.Placeholder>
-              <ComposeText>Films, anime, shows...</ComposeText>
-            </SearchBar.Placeholder>
-          </SearchBar>
-        </Host>
+        <View style={styles.searchBar}>
+          <Host matchContents>
+            <Icon
+              name={Icon.select({
+                ios: "star",
+                android: require("@expo/material-symbols/search.xml"),
+              })}
+              size={20}
+              color="#64748B"
+            />
+          </Host>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Films, anime, shows..."
+            placeholderTextColor="#64748B"
+            value={query}
+            onChangeText={setQuery}
+            returnKeyType="search"
+          />
+        </View>
 
         <View style={styles.buttonsRowContainer}>
           <Pressable
@@ -132,6 +145,48 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         </View>
+
+        <View style={styles.screenContainer}>
+          <Text style={styles.text2}>On the big screen</Text>
+          <Pressable
+          /*onPress={() => {
+              OnPress futuro para a próxima página(?)
+            }}*/
+          >
+            <Text style={[styles.seeMoreButton]}>See all</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.nearYouContainer}>
+          <Pressable
+            style={styles.nearYouButton}
+            /*onPress={() => {
+              OnPress futuro para aparecer outros cinemas
+            }}*/
+          >
+            <Host matchContents>
+              <Icon
+                name={Icon.select({
+                  ios: "star",
+                  android: require("@expo/material-symbols/location_on.xml"),
+                })}
+                size={18}
+                color="#526784"
+              />
+            </Host>
+            <Text style={styles.nearYou}>Near you · {location}</Text>
+            <Host matchContents>
+              <Icon
+                name={Icon.select({
+                  ios: "star",
+                  android: require("@expo/material-symbols/keyboard_arrow_down.xml"),
+                })}
+                size={18}
+                color="#526784"
+              />
+            </Host>
+          </Pressable>
+        </View>
       </SafeAreaView>
     </ThemedView>
   );
@@ -168,6 +223,18 @@ const styles = StyleSheet.create({
   },
   searchBar: {
     width: "100%",
+    height: 50,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E8EBF2",
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    gap: 10,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: "#002b66",
   },
   text: {
     color: "#002b66",
@@ -211,5 +278,33 @@ const styles = StyleSheet.create({
   },
   activeButtonText: {
     color: "#FFFFFF",
+  },
+  screenContainer: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  text2: {
+    color: "#002b66",
+    fontSize: 25,
+    fontWeight: "bold",
+  },
+  seeMoreButton: {
+    color: "#0038b8",
+    fontWeight: "bold",
+  },
+  nearYouContainer: {
+    width: "100%",
+    alignItems: "flex-start",
+  },
+  nearYouButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  nearYou: {
+    color: "#526784",
+    fontSize: 15,
   },
 });
