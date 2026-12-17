@@ -24,6 +24,20 @@ export default {
   "watchlist.title": "A Minha Lista",
   "schedule.title": "Agenda",
   "profile.title": "Perfil",
+  "profile.signedInAs": "Sessão iniciada como",
+
+  "auth.google": "Iniciar sessão com o Google",
+  "auth.signOut": "Terminar sessão",
+  "auth.gate.title": "Entra para continuar",
+  "auth.gate.message":
+    "Entra para manteres a tua lista e agenda sincronizadas entre dispositivos.",
+  "auth.gate.continueSignedOut": "Continuar sem sessão",
+  "auth.errors.notConfigured":
+    "O Google Sign-In não está configurado.",
+  "auth.errors.googleDisabled":
+    "O Google Sign-In está desativado. Ativa-o na consola Firebase.",
+  "auth.errors.network": "Erro de rede. Verifica a ligação e tenta novamente.",
+  "auth.errors.generic": "Algo correu mal. Tenta novamente.",
 
   "common.comingSoon": "Em breve",
   "common.retry": "Tentar novamente",

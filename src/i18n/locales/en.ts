@@ -24,6 +24,20 @@ export default {
   "watchlist.title": "Watchlist",
   "schedule.title": "Schedule",
   "profile.title": "Profile",
+  "profile.signedInAs": "Signed in as",
+
+  "auth.google": "Sign in with Google",
+  "auth.signOut": "Sign out",
+  "auth.gate.title": "Sign in to continue",
+  "auth.gate.message":
+    "Sign in to keep your watchlist and schedule in sync across devices.",
+  "auth.gate.continueSignedOut": "Continue signed out",
+  "auth.errors.notConfigured":
+    "Google Sign-In is not configured.",
+  "auth.errors.googleDisabled":
+    "Google Sign-In is disabled. Enable it in the Firebase console.",
+  "auth.errors.network": "Network error. Check your connection and try again.",
+  "auth.errors.generic": "Something went wrong. Please try again.",
 
   "common.comingSoon": "Coming soon",
   "common.retry": "Retry",

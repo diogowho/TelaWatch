@@ -14,6 +14,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "net.diogocastro.telawatch",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,7 +33,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.246542325407-vpq14m122ujudo5dd50obtn7mf390evt"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
