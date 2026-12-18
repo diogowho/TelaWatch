@@ -11,7 +11,7 @@ import { useGoogleSignIn } from "../hooks/use-google-sign-in";
 import { useAuth } from "../hooks/use-auth";
 import { markGateDismissedByGesture } from "../gate-state";
 
-// Presented as a native formSheet 
+// Presented as a native formSheet
 // a big rounded sheet that slides up from
 // the bottom. Any button marks its choice before leaving, so only a swipe
 // down (which pops this screen) is treated as "dismissed without choosing"
@@ -48,7 +48,10 @@ export function GateScreen() {
 
   return (
     <View
-      style={[styles.sheet, { paddingBottom: insets.bottom + 24, paddingTop: 20 }]}
+      style={[
+        styles.sheet,
+        { paddingBottom: insets.bottom + 24, paddingTop: 20 },
+      ]}
     >
       <Pressable onPress={continueSignedOut} hitSlop={12} style={styles.close}>
         <SymbolView
@@ -74,7 +77,9 @@ export function GateScreen() {
         <View style={styles.actions}>
           <GoogleButton onPress={signInWithGoogle} />
           {errorKey !== null && (
-            <Text style={[styles.error, { color: theme.error }]}>{t(errorKey)}</Text>
+            <Text style={[styles.error, { color: theme.error }]}>
+              {t(errorKey)}
+            </Text>
           )}
         </View>
         <Pressable onPress={continueSignedOut} hitSlop={12}>

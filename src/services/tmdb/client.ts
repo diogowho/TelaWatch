@@ -47,10 +47,7 @@ function buildRequest(
   params: Record<string, string>,
 ): TmdbRequest {
   if (!apiKey) {
-    throw new ApiError(
-      "Missing TMDB API key",
-      "config",
-    );
+    throw new ApiError("Missing TMDB API key", "config");
   }
   // Handle different API key formats:
   // A v4 read access token is a JWT (starts with "eyJ") and goes in the Authorization header

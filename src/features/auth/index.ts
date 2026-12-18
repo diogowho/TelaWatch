@@ -1,4 +1,8 @@
-export { AuthProvider, AuthContext, type AuthContextValue } from "./AuthProvider";
+export {
+  AuthProvider,
+  AuthContext,
+  type AuthContextValue,
+} from "./AuthProvider";
 export { AuthGate } from "./components/AuthGate";
 export { GoogleButton } from "./components/GoogleButton";
 export { GateScreen } from "./screens/GateScreen";
