@@ -26,7 +26,6 @@ export function ProfileScreen() {
     toggleEditFavorites,
     removeFavorite,
     openSettings,
-    signOut,
   } = useProfile();
   const { signInWithGoogle, errorKey } = useGoogleSignIn();
 
@@ -95,17 +94,6 @@ export function ProfileScreen() {
                   {t("profile.favoritesEmpty")}
                 </Text>
               )}
-
-              <Pressable
-                onPress={signOut}
-                accessibilityRole="button"
-                hitSlop={8}
-                style={styles.signOut}
-              >
-                <Text style={[styles.signOutText, { color: theme.error }]}>
-                  {t("auth.signOut")}
-                </Text>
-              </Pressable>
             </>
           ) : (
             <View style={styles.signIn}>
@@ -119,6 +107,7 @@ export function ProfileScreen() {
           )}
         </ScrollView>
 
+        {/* Required TMDB attribution, pinned to the bottom of the screen */}
         <Text
           style={[
             styles.attribution,
@@ -186,14 +175,6 @@ const styles = StyleSheet.create({
   error: {
     fontSize: 14,
     textAlign: "center",
-  },
-  signOut: {
-    alignSelf: "center",
-    marginTop: 8,
-    padding: 8,
-  },
-  signOutText: {
-    fontSize: 15,
   },
   attribution: {
     fontSize: 12,
