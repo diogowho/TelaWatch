@@ -1,13 +1,19 @@
 import { getLocales } from "expo-localization";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
   useCallback,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 
 import { translations, type Locale, type TranslationKey } from "./translations";
+
+// Stored only when the user picks a language in-app (Android)
+// iOS the language comes from the system per-app setting and nothing is stored
+const LOCALE_STORAGE_KEY = "i18n:locale";
 
 export type TranslateParams = Record<string, string | number>;
 
@@ -41,7 +47,25 @@ function translate(
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>(detectLocale);
+  const [locale, setLocaleState] = useState<Locale>(detectLocale);
+
+  // Restore a previously chosen in-app language, if any
+  useEffect(() => {
+    AsyncStorage.getItem(LOCALE_STORAGE_KEY)
+      .then((stored) => {
+        if (stored === "en" || stored === "pt") setLocaleState(stored);
+      })
+      .catch(() => {
+        // Unreadable storage falls back to the detected locale
+      });
+  }, []);
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    AsyncStorage.setItem(LOCALE_STORAGE_KEY, next).catch(() => {
+      // Failing to persist keeps the choice for this session only
+    });
+  }, []);
 
   const t = useCallback(
     (key: TranslationKey, params?: TranslateParams) =>
@@ -51,7 +75,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<I18nContextValue>(
     () => ({ locale, setLocale, t }),
-    [locale, t],
+    [locale, setLocale, t],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

@@ -8,7 +8,7 @@ import { mockBio, mockFavorites, mockStats } from "../data/profile";
 // The profile tab is gated, so `user` is normally set
 // The signed-out fallback is only ever visible behind the auth sheet
 export function useProfile() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const [favorites, setFavorites] = useState(mockFavorites);
   const [editingFavorites, setEditingFavorites] = useState(false);
@@ -20,10 +20,6 @@ export function useProfile() {
   const openSettings = useCallback(() => {
     router.push("/settings");
   }, [router]);
-
-  const handleSignOut = useCallback(() => {
-    void signOut();
-  }, [signOut]);
 
   const toggleEditFavorites = useCallback(() => {
     setEditingFavorites((editing) => !editing);
@@ -43,6 +39,5 @@ export function useProfile() {
     toggleEditFavorites,
     removeFavorite,
     openSettings,
-    signOut: handleSignOut,
   };
 }

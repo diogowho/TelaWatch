@@ -33,7 +33,19 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "pt-PT"]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TelaWatch uses your location to show cinemas near you."
+        }
+      ],
+      "expo-notifications",
       [
         "@react-native-google-signin/google-signin",
         {

@@ -36,6 +36,15 @@ export default {
     "This product uses the TMDB API but is not endorsed or certified by TMDB.",
 
   "settings.title": "Settings",
+  "settings.appearance": "Appearance",
+  "settings.theme.system": "Automatic",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
+  "settings.language": "Language",
+  "settings.permissions": "Permissions",
+  "settings.notifications": "Notifications",
+  "settings.location": "Location",
+  "settings.account": "Account",
 
   "auth.google": "Sign in with Google",
   "auth.signOut": "Sign out",
