@@ -52,10 +52,10 @@ export function useHome(query: string, filter: MediaFilter) {
         setFeatured(
           trending[0]
             ? {
-              media: trending[0],
-              cinema: nearbyCinemas[0],
-              nextSession: "21:30",
-            }
+                media: trending[0],
+                cinema: nearbyCinemas[0],
+                nextSession: "21:30",
+              }
             : null,
         );
         setPopular([...movies, ...tv]);
@@ -81,10 +81,10 @@ export function useHome(query: string, filter: MediaFilter) {
         setFeatured(
           trending[0]
             ? {
-              media: trending[0],
-              cinema: nearbyCinemas[0],
-              nextSession: "21:30",
-            }
+                media: trending[0],
+                cinema: nearbyCinemas[0],
+                nextSession: "21:30",
+              }
             : null,
         );
         setPopular([...movies, ...tv]);
