@@ -19,7 +19,7 @@ import { CinemaCard } from "../components/CinemaCard";
 import { FeaturedCard } from "../components/FeaturedCard";
 import { FilterChips } from "../components/FilterChips";
 import { MediaCard } from "../components/MediaCard";
-import { SearchBar } from "../components/SearchBar";
+import { SearchBar } from "@/components/search-bar";
 import { useHome } from "../hooks/use-home";
 import { useNearbyCinemas } from "../hooks/use-nearby-cinemas";
 import type { MediaFilter } from "../types";

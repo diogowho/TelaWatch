@@ -43,6 +43,7 @@ export default {
     "Could not save to your watchlist. Check your connection and try again.",
   "watchlist.errorPermission": "Firestore blocked the request.",
   "watchlist.dismissError": "Dismiss error",
+  "watchlist.seeAll": "See all ({count})",
   "schedule.title": "Schedule",
   "schedule.reminders": "Your reminders",
   "schedule.onTheAir": "On the air this week",

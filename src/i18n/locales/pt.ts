@@ -45,6 +45,7 @@ export default {
     "Não foi possível guardar na tua lista. Verifica a ligação e tenta novamente.",
   "watchlist.errorPermission": "O Firestore bloqueou o pedido.",
   "watchlist.dismissError": "Dispensar erro",
+  "watchlist.seeAll": "Ver tudo ({count})",
   "schedule.title": "Agenda",
   "schedule.reminders": "Os teus lembretes",
   "schedule.onTheAir": "No ar esta semana",

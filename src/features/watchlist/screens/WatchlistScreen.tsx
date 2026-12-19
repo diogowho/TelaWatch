@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SegmentedControl } from "@expo/ui/community/segmented-control";
@@ -17,6 +18,7 @@ import { BottomTabInset } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
 
+import { SeeAllCard } from "../components/SeeAllCard";
 import { WatchlistCard } from "../components/WatchlistCard";
 import { useWatchlistActions } from "../hooks/use-watchlist";
 import { useWatchlistStore } from "../store";
@@ -38,7 +40,11 @@ const SECTIONS: { status: WatchStatus; labelKey: TranslationKey }[] = [
 function WatchlistContent() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const windowWidth = useWindowDimensions().width;
+  // 3 cards per row: screen width minus the 16pt page padding and 2 gaps
+  const cellWidth = (windowWidth - 32 - 24) / 3;
   const [typeFilter, setTypeFilter] = useState<WatchlistTypeFilter>("all");
   const entries = useWatchlistStore((state) => state.entries);
   const status = useWatchlistStore((state) => state.status);
@@ -163,22 +169,32 @@ function WatchlistContent() {
                   <Text style={[styles.sectionTitle, { color: theme.text }]}>
                     {t(section.labelKey)}
                   </Text>
-                  <FlatList
-                    data={section.items}
-                    keyExtractor={(entry) => entry.id}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    renderItem={({ item }) => (
+                  {/* Up to 5 cards, plus "see all" when the section is full */}
+                  <View style={styles.grid}>
+                    {section.items.slice(0, 5).map((entry) => (
                       <WatchlistCard
-                        entry={item}
+                        key={entry.id}
+                        entry={entry}
+                        width={cellWidth}
                         onSetStatus={(mediaId, nextStatus) =>
                           void setStatus(mediaId, nextStatus)
                         }
                         onRemove={(mediaId) => void remove(mediaId)}
                       />
+                    ))}
+                    {section.items.length >= 5 && (
+                      <SeeAllCard
+                        count={section.items.length}
+                        width={cellWidth}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/watchlist-section",
+                            params: { status: section.status },
+                          })
+                        }
+                      />
                     )}
-                    contentContainerStyle={styles.carouselContent}
-                  />
+                  </View>
                 </View>
               ),
           )}
@@ -273,7 +289,9 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "600",
   },
-  carouselContent: {
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
 });
