@@ -13,10 +13,13 @@ export function WatchlistCard({
   entry,
   onSetStatus,
   onRemove,
+  width = 120,
 }: {
   entry: WatchlistEntry;
   onSetStatus: (mediaId: string, status: WatchStatus) => void;
   onRemove: (mediaId: string) => void;
+  /** Cell width, computed by the grid so 3 cards fit per row */
+  width?: number;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -25,11 +28,12 @@ export function WatchlistCard({
   const watching = status === "watching";
   const favorite = useFavoriteEntry(media.id);
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
+  const posterHeight = Math.round((width * 180) / 120);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { width }]}>
       <Pressable
-        style={styles.posterWrap}
+        style={[styles.posterWrap, { width, height: posterHeight }]}
         accessibilityRole="button"
         accessibilityLabel={media.title}
         onPress={() => router.push(`/details/${media.id}`)}
@@ -38,12 +42,21 @@ export function WatchlistCard({
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
             source={{ uri: media.posterUrl }}
-            style={styles.poster}
+            style={[styles.poster, { width, height: posterHeight }]}
             contentFit="cover"
             transition={150}
           />
         ) : (
-          <View style={[styles.poster, { backgroundColor: media.posterColor }]}>
+          <View
+            style={[
+              styles.poster,
+              {
+                width,
+                height: posterHeight,
+                backgroundColor: media.posterColor,
+              },
+            ]}
+          >
             <Text style={styles.posterInitial}>{media.title.charAt(0)}</Text>
           </View>
         )}
@@ -122,18 +135,13 @@ export function WatchlistCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: 120,
     gap: 6,
   },
   posterWrap: {
-    width: 120,
-    height: 180,
     borderRadius: 12,
     overflow: "hidden",
   },
   poster: {
-    width: 120,
-    height: 180,
     alignItems: "center",
     justifyContent: "center",
   },
