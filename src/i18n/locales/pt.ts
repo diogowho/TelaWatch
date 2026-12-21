@@ -20,6 +20,17 @@ export default {
   "home.errorApiKey": "Chave da API TMDB em falta.",
   "home.errorUnauthorized": "Chave da API TMDB inválida.",
   "watchlist.title": "A Minha Lista",
+  "watchlist.watching": "A ver agora",
+  "watchlist.watched": "Vistos",
+  "watchlist.empty": "A tua lista está vazia",
+  "watchlist.emptyHint":
+    "Pesquisa no Início e toca em + para adicionar filmes e séries.",
+  "watchlist.add": "Adicionar à lista",
+  "watchlist.remove": "Remover {title} da lista",
+  "watchlist.markWatched": "Marcar como visto",
+  "watchlist.markWatching": "Mover para a ver",
+  "watchlist.error":
+    "Não foi possível carregar a tua lista. Verifica a ligação e tenta novamente.",
   "schedule.title": "Agenda",
   "profile.title": "Perfil",
   "profile.settings": "Definições",

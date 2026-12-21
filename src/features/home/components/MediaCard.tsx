@@ -1,28 +1,63 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
+import { SymbolView } from "expo-symbols";
 
+import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
+import { useAuth } from "@/features/auth";
+import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
 
 import type { MediaItem } from "../types";
 
 export function MediaCard({ item }: { item: MediaItem }) {
+  const { t } = useTranslation();
   const theme = useTheme();
+  const { user } = useAuth();
+  const entry = useWatchlistEntry(item.id);
+  const { add, remove } = useWatchlistActions();
 
   return (
     <View style={styles.card}>
-      {item.posterUrl ? (
-        // expo-image caches posters on disk, so repeated renders are instant
-        <Image
-          source={{ uri: item.posterUrl }}
-          style={styles.poster}
-          contentFit="cover"
-          transition={150}
-        />
-      ) : (
-        <View style={[styles.poster, { backgroundColor: item.posterColor }]}>
-          <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
-        </View>
-      )}
+      <View style={styles.posterWrap}>
+        {item.posterUrl ? (
+          // expo-image caches posters on disk, so repeated renders are instant
+          <Image
+            source={{ uri: item.posterUrl }}
+            style={styles.poster}
+            contentFit="cover"
+            transition={150}
+          />
+        ) : (
+          <View style={[styles.poster, { backgroundColor: item.posterColor }]}>
+            <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
+          </View>
+        )}
+        {user && (
+          <Pressable
+            style={styles.watchlistToggle}
+            accessibilityRole="button"
+            accessibilityLabel={
+              entry
+                ? t("watchlist.remove", { title: item.title })
+                : t("watchlist.add")
+            }
+            hitSlop={8}
+            onPress={() =>
+              entry ? void remove(item.id) : void add(item, "watching")
+            }
+          >
+            <SymbolView
+              name={
+                entry
+                  ? { ios: "checkmark.circle.fill", android: "check_circle" }
+                  : { ios: "plus.circle.fill", android: "add_circle" }
+              }
+              size={24}
+              tintColor={entry ? theme.accent : "#ffffff"}
+            />
+          </Pressable>
+        )}
+      </View>
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {item.title}
       </Text>
@@ -38,18 +73,33 @@ const styles = StyleSheet.create({
     width: 120,
     gap: 6,
   },
-  poster: {
+  posterWrap: {
     width: 120,
     height: 180,
     borderRadius: 12,
+    overflow: "hidden",
+  },
+  poster: {
+    width: 120,
+    height: 180,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
   },
   posterInitial: {
     color: "#ffffff",
     fontSize: 32,
     fontWeight: "700",
+  },
+  watchlistToggle: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "rgba(0,0,0,0.35)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     fontSize: 13,
