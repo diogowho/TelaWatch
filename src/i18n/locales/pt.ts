@@ -36,6 +36,21 @@ export default {
   "watchlist.errorPermission": "O Firestore bloqueou o pedido.",
   "watchlist.dismissError": "Dispensar erro",
   "schedule.title": "Agenda",
+  "schedule.reminders": "Os teus lembretes",
+  "schedule.onTheAir": "No ar esta semana",
+  "schedule.today": "Hoje",
+  "schedule.addReminder": "Lembrar-me de {title}",
+  "schedule.removeReminder": "Remover lembrete de {title}",
+  "schedule.empty": "Ainda não há estreias",
+  "schedule.error":
+    "Não foi possível carregar a agenda. Verifica a ligação e tenta novamente.",
+  "schedule.errorSave":
+    "Não foi possível guardar o lembrete. Verifica a ligação e tenta novamente.",
+  "schedule.errorPermission":
+    "O Firestore bloqueou o pedido.",
+  "schedule.notificationsOff":
+    "As notificações estão desligadas. Ativa-as nas Definições para receberes alertas.",
+  "schedule.dismissError": "Dispensar erro",
   "profile.title": "Perfil",
   "profile.settings": "Definições",
   "profile.stats.watched": "Vistos",

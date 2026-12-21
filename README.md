@@ -116,7 +116,7 @@ npm run format     # prettier
 - [x] Google Sign-In with Firebase
 - [x] Watchlist tracking (watched / currently watching, synced with Cloud Firestore)
 - [x] Favorites (stored in Cloud Firestore, shown on Profile)
-- [ ] Schedule (upcoming releases & episodes)
+- [x] Schedule (upcoming movies & on-the-air TV from TMDB, reminders in Firestore)
 - [ ] Cinemas near you (device location)
 - [ ] Settings (theme override, language, notifications)
 - [ ] Push notifications

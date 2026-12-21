@@ -19,5 +19,7 @@ export const storedMediaSchema = z.object({
   rating: z.number(),
   posterUrl: z.string().nullable(),
   backdropUrl: z.string().nullable(),
+  // default(null) keeps documents written before this field existed valid
+  releaseDate: z.string().nullable().default(null),
   posterColor: z.string(),
 });

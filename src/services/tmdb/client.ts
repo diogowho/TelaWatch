@@ -4,10 +4,12 @@ import type { MediaItem, MediaType } from "@/types/media";
 
 import {
   genreListSchema,
+  onTheAirTvSchema,
   popularMoviesSchema,
   popularTvSchema,
   searchMultiSchema,
   trendingMoviesSchema,
+  upcomingMoviesSchema,
   type MovieResult,
   type MultiResult,
   type TvResult,
@@ -20,6 +22,8 @@ const IMAGE_BASE = "https://image.tmdb.org/t/p";
 const TTL = {
   popular: 6 * 60 * 60 * 1000,
   trending: 6 * 60 * 60 * 1000,
+  upcoming: 60 * 60 * 1000,
+  onTheAir: 6 * 60 * 60 * 1000,
   genres: 24 * 60 * 60 * 1000,
   search: 15 * 60 * 1000,
 } as const;
@@ -109,6 +113,7 @@ function toMovieItem(
     rating: movie.vote_average,
     posterUrl: imageUrl(movie.poster_path, "w500"),
     backdropUrl: imageUrl(movie.backdrop_path, "w1280"),
+    releaseDate: movie.release_date || null,
     posterColor: fallbackColor(movie.id),
   };
 }
@@ -123,6 +128,8 @@ function toTvItem(show: TvResult, genres: Map<number, string>): MediaItem {
     rating: show.vote_average,
     posterUrl: imageUrl(show.poster_path, "w500"),
     backdropUrl: imageUrl(show.backdrop_path, "w1280"),
+    // Series premiere date, not the next episode, so it stays null for TV
+    releaseDate: null,
     posterColor: fallbackColor(show.id),
   };
 }
@@ -139,6 +146,7 @@ function toMultiItem(result: MultiResult): MediaItem | null {
       rating: result.vote_average,
       posterUrl: imageUrl(result.poster_path, "w500"),
       backdropUrl: imageUrl(result.backdrop_path, "w1280"),
+      releaseDate: result.release_date || null,
       posterColor: fallbackColor(result.id),
     };
   }
@@ -153,6 +161,7 @@ function toMultiItem(result: MultiResult): MediaItem | null {
       rating: result.vote_average,
       posterUrl: imageUrl(result.poster_path, "w500"),
       backdropUrl: imageUrl(result.backdrop_path, "w1280"),
+      releaseDate: null,
       posterColor: fallbackColor(result.id),
     };
   }
@@ -208,6 +217,40 @@ export async function getTrendingMovies(locale: Locale): Promise<MediaItem[]> {
     genreNames("movie", locale),
   ]);
   return data.results.map((movie) => toMovieItem(movie, genres));
+}
+
+export async function getUpcomingMovies(locale: Locale): Promise<MediaItem[]> {
+  const request = buildRequest("/movie/upcoming", {
+    language: tmdbLanguage(locale),
+  });
+  const [data, genres] = await Promise.all([
+    fetchCached(
+      `tmdb:movie:upcoming:${locale}`,
+      request.url,
+      upcomingMoviesSchema,
+      TTL.upcoming,
+      request.init,
+    ),
+    genreNames("movie", locale),
+  ]);
+  return data.results.map((movie) => toMovieItem(movie, genres));
+}
+
+export async function getOnTheAirTv(locale: Locale): Promise<MediaItem[]> {
+  const request = buildRequest("/tv/on_the_air", {
+    language: tmdbLanguage(locale),
+  });
+  const [data, genres] = await Promise.all([
+    fetchCached(
+      `tmdb:tv:on_the_air:${locale}`,
+      request.url,
+      onTheAirTvSchema,
+      TTL.onTheAir,
+      request.init,
+    ),
+    genreNames("tv", locale),
+  ]);
+  return data.results.map((show) => toTvItem(show, genres));
 }
 
 export async function searchMulti(

@@ -5,6 +5,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { I18nProvider } from "@/i18n";
 import { AuthProvider } from "@/features/auth";
 import { FavoritesSync } from "@/features/favorites";
+import { ScheduleSync } from "@/features/schedule";
 import { WatchlistSync } from "@/features/watchlist";
 
 // Make the SplashScreen fade out over 800ms instead of cutting abruptly
@@ -16,10 +17,11 @@ export default function RootLayout() {
   return (
     <I18nProvider>
       <AuthProvider>
-        {/* Subscribe the watchlist and favorites stores to the signed-in
-            user's Firestore collections */}
+        {/* Subscribe the watchlist, favorites and schedule stores to the
+            signed-in user's Firestore collections */}
         <WatchlistSync />
         <FavoritesSync />
+        <ScheduleSync />
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >

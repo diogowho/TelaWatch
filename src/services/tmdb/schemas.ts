@@ -42,6 +42,8 @@ const paged = <T extends z.ZodTypeAny>(itemSchema: T) =>
 export const popularMoviesSchema = paged(movieResultSchema);
 export const popularTvSchema = paged(tvResultSchema);
 export const trendingMoviesSchema = paged(movieResultSchema);
+export const upcomingMoviesSchema = paged(movieResultSchema);
+export const onTheAirTvSchema = paged(tvResultSchema);
 export const searchMultiSchema = paged(multiResultSchema);
 
 export const genreListSchema = z.object({

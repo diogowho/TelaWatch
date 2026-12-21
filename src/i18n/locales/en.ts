@@ -35,6 +35,21 @@ export default {
   "watchlist.errorPermission": "Firestore blocked the request.",
   "watchlist.dismissError": "Dismiss error",
   "schedule.title": "Schedule",
+  "schedule.reminders": "Your reminders",
+  "schedule.onTheAir": "On the air this week",
+  "schedule.today": "Today",
+  "schedule.addReminder": "Remind me about {title}",
+  "schedule.removeReminder": "Remove reminder for {title}",
+  "schedule.empty": "Nothing coming up",
+  "schedule.error":
+    "Could not load the schedule. Check your connection and try again.",
+  "schedule.errorSave":
+    "Could not save the reminder. Check your connection and try again.",
+  "schedule.errorPermission":
+    "Firestore blocked the request.",
+  "schedule.notificationsOff":
+    "Notifications are off. Enable them in Settings to get reminder alerts.",
+  "schedule.dismissError": "Dismiss error",
   "profile.title": "Profile",
   "profile.settings": "Settings",
   "profile.stats.watched": "Watched",
