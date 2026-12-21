@@ -115,7 +115,7 @@ npm run format     # prettier
 - [x] Home: search, filters, featured & popular content from TMDB (with cache)
 - [x] i18n (PT-PT / EN)
 - [x] Light/dark mode following the system
-- [x] Google Sign-In with Firebase
+- [x] Google & Apple Sign-In with Firebase
 - [x] Watchlist tracking (watched / currently watching, synced with Cloud Firestore)
 - [x] Favorites (stored in Cloud Firestore, shown on Profile)
 - [x] Schedule (upcoming movies & on-the-air TV from TMDB, reminders in Firestore)
