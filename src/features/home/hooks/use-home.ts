@@ -30,8 +30,8 @@ export function useHome(query: string, filter: MediaFilter) {
   const { locale } = useTranslation();
   const [status, setStatus] = useState<HomeStatus>("loading");
   const [error, setError] = useState<ApiError | null>(null);
-  // Just the featured media. The screen pairs it with the nearest cinema
-  const [featured, setFeatured] = useState<MediaItem | null>(null);
+  const [trending, setTrending] = useState<MediaItem[]>([]);
+  const [popularTv, setPopularTv] = useState<MediaItem[]>([]);
   const [popular, setPopular] = useState<MediaItem[]>([]);
   // Latest search response, tagged with the query it belongs to
   const [search, setSearch] = useState<{
@@ -48,7 +48,8 @@ export function useHome(query: string, filter: MediaFilter) {
     fetchHome(locale)
       .then(({ trending, movies, tv }) => {
         if (cancelled) return;
-        setFeatured(trending[0] ?? null);
+        setTrending(trending);
+        setPopularTv(tv);
         setPopular([...movies, ...tv]);
         setStatus("ready");
       })
@@ -69,7 +70,8 @@ export function useHome(query: string, filter: MediaFilter) {
     setError(null);
     fetchHome(locale)
       .then(({ trending, movies, tv }) => {
-        setFeatured(trending[0] ?? null);
+        setTrending(trending);
+        setPopularTv(tv);
         setPopular([...movies, ...tv]);
         setStatus("ready");
       })
@@ -104,6 +106,13 @@ export function useHome(query: string, filter: MediaFilter) {
       : popular;
     return source.filter((item) => filter === "all" || item.type === filter);
   }, [searching, search, trimmedQuery, popular, filter]);
+
+  // The featured card follows the filter > a trending movie on All/Movies,
+  // the top popular show on TV Shows
+  const featured = useMemo(
+    () => (filter === "tv" ? popularTv[0] : trending[0]) ?? null,
+    [filter, trending, popularTv],
+  );
 
   // Loading while the response for the current query has not arrived yet
   const searchLoading = searching && search?.query !== trimmedQuery;
