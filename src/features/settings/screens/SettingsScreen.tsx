@@ -9,6 +9,8 @@ import {
 import { SegmentedControl } from "@expo/ui/community/segmented-control";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
+import { Image } from "expo-image";
+import * as WebBrowser from "expo-web-browser";
 
 import { useTranslation, type Locale } from "@/i18n";
 import { MaxContentWidth } from "@/constants/theme";
@@ -183,14 +185,25 @@ export function SettingsScreen() {
           </SettingsGroup>
         </ScrollView>
 
-        <Text
-          style={[
-            styles.attribution,
-            { color: theme.textSecondary, paddingBottom: insets.bottom + 8 },
-          ]}
+        <Pressable
+          onPress={() =>
+            void WebBrowser.openBrowserAsync("https://www.themoviedb.org/")
+          }
+          accessibilityRole="link"
+          accessibilityLabel={t("settings.tmdbAttribution")}
+          style={[styles.attribution, { paddingBottom: insets.bottom + 8 }]}
         >
-          {t("settings.tmdbAttribution")}
-        </Text>
+          <Image
+            source={require("@/assets/images/tmdb-logo.png")}
+            style={styles.attributionLogo}
+            contentFit="contain"
+          />
+          <Text
+            style={[styles.attributionText, { color: theme.textSecondary }]}
+          >
+            {t("settings.tmdbAttribution")}
+          </Text>
+        </Pressable>
       </View>
     </AuthGate>
   );
@@ -210,10 +223,18 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   attribution: {
-    fontSize: 12,
-    textAlign: "center",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 24,
     paddingTop: 8,
+  },
+  attributionLogo: {
+    width: 100,
+    height: 13,
+  },
+  attributionText: {
+    fontSize: 12,
+    textAlign: "center",
   },
   header: {
     flexDirection: "row",
