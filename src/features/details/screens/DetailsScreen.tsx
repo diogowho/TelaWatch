@@ -296,7 +296,7 @@ export function DetailsScreen() {
                           }
                         : {
                             ios: "checkmark.circle",
-                            android: "radio_button_unchecked",
+                            android: "add_circle",
                           }
                     }
                     active={watchlistEntry?.status === "watched"}
