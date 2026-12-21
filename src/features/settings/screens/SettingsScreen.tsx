@@ -13,6 +13,7 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation, type Locale } from "@/i18n";
 import { MaxContentWidth } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
 
@@ -51,130 +52,146 @@ export function SettingsScreen() {
     t("settings.theme.dark"),
   ];
   const currentLanguage = languageOptions.find((o) => o.locale === locale);
+  const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
 
   return (
     <AuthGate>
-      <ScrollView
-        style={[styles.container, { backgroundColor: theme.background }]}
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top, paddingBottom: insets.bottom + 24 },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Pressable
-            onPress={goBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("tabs.profile")}
-            hitSlop={8}
-            style={styles.back}
-          >
-            <SymbolView
-              name={{ ios: "chevron.left", android: "arrow_back" }}
-              size={20}
-              tintColor={theme.accent}
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[
+            styles.content,
+            {
+              paddingTop: insets.top,
+              paddingBottom: insets.bottom + 24,
+              maxWidth: contentMaxWidth,
+            },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <Pressable
+              onPress={goBack}
+              accessibilityRole="button"
+              accessibilityLabel={t("tabs.profile")}
+              hitSlop={8}
+              style={styles.back}
+            >
+              <SymbolView
+                name={{ ios: "chevron.left", android: "arrow_back" }}
+                size={20}
+                tintColor={theme.accent}
+              />
+              <Text style={[styles.backLabel, { color: theme.accent }]}>
+                {t("tabs.profile")}
+              </Text>
+            </Pressable>
+          </View>
+          <Text style={[styles.title, { color: theme.text }]}>
+            {t("settings.title")}
+          </Text>
+
+          <SettingsGroup title={t("settings.profile")}>
+            <SettingsRow
+              icon={{ ios: "person.crop.circle", android: "person" }}
+              label={t("settings.editProfile")}
+              value={profileHandle}
+              chevron
+              onPress={openEditProfile}
             />
-            <Text style={[styles.backLabel, { color: theme.accent }]}>
-              {t("tabs.profile")}
-            </Text>
-          </Pressable>
-        </View>
-        <Text style={[styles.title, { color: theme.text }]}>
-          {t("settings.title")}
-        </Text>
+          </SettingsGroup>
 
-        <SettingsGroup title={t("settings.profile")}>
-          <SettingsRow
-            icon={{ ios: "person.crop.circle", android: "person" }}
-            label={t("settings.editProfile")}
-            value={profileHandle}
-            chevron
-            onPress={openEditProfile}
-          />
-        </SettingsGroup>
-
-        <SettingsGroup title={t("settings.appearance")}>
-          <View style={styles.segmentCell}>
-            {/* SegmentedControl brings its own native Host internally —
+          <SettingsGroup title={t("settings.appearance")}>
+            <View style={styles.segmentCell}>
+              {/* SegmentedControl brings its own native Host internally —
                 wrapping it in another Host collapses it to zero width.
                 `appearance` keeps the native control in sync with the
                 effective theme even when overriding the system setting */}
-            <SegmentedControl
-              values={themeLabels}
-              selectedIndex={themeOptions.indexOf(preference)}
-              onChange={(event) =>
-                setPreference(
-                  themeOptions[event.nativeEvent.selectedSegmentIndex],
-                )
-              }
-              tintColor={theme.accent}
-              appearance={scheme ?? undefined}
-              style={styles.segment}
-              accessibilityLabel={t("settings.appearance")}
-            />
-          </View>
-        </SettingsGroup>
-
-        <SettingsGroup title={t("settings.language")}>
-          {Platform.OS === "ios" ? (
-            <SettingsRow
-              icon={{ ios: "globe", android: "language" }}
-              label={t("settings.language")}
-              value={currentLanguage?.label}
-              chevron
-              onPress={openSystemLanguageSettings}
-            />
-          ) : (
-            <View style={styles.segmentCell}>
               <SegmentedControl
-                values={languageOptions.map((o) => o.label)}
-                selectedIndex={languageOptions.findIndex(
-                  (o) => o.locale === locale,
-                )}
+                values={themeLabels}
+                selectedIndex={themeOptions.indexOf(preference)}
                 onChange={(event) =>
-                  setLocale(
-                    languageOptions[event.nativeEvent.selectedSegmentIndex]
-                      .locale,
+                  setPreference(
+                    themeOptions[event.nativeEvent.selectedSegmentIndex],
                   )
                 }
                 tintColor={theme.accent}
                 appearance={scheme ?? undefined}
                 style={styles.segment}
-                accessibilityLabel={t("settings.language")}
+                accessibilityLabel={t("settings.appearance")}
               />
             </View>
-          )}
-        </SettingsGroup>
+          </SettingsGroup>
 
-        <SettingsGroup title={t("settings.permissions")}>
-          <SettingsSwitchRow
-            icon={{ ios: "bell", android: "notifications" }}
-            label={t("settings.notifications")}
-            value={notificationsToggle.value}
-            onValueChange={() => void notificationsToggle.toggle()}
-          />
-          <SettingsSwitchRow
-            icon={{ ios: "location", android: "location_on" }}
-            label={t("settings.location")}
-            value={locationToggle.value}
-            onValueChange={() => void locationToggle.toggle()}
-            showSeparator
-          />
-        </SettingsGroup>
+          <SettingsGroup title={t("settings.language")}>
+            {Platform.OS === "ios" ? (
+              <SettingsRow
+                icon={{ ios: "globe", android: "language" }}
+                label={t("settings.language")}
+                value={currentLanguage?.label}
+                chevron
+                onPress={openSystemLanguageSettings}
+              />
+            ) : (
+              <View style={styles.segmentCell}>
+                <SegmentedControl
+                  values={languageOptions.map((o) => o.label)}
+                  selectedIndex={languageOptions.findIndex(
+                    (o) => o.locale === locale,
+                  )}
+                  onChange={(event) =>
+                    setLocale(
+                      languageOptions[event.nativeEvent.selectedSegmentIndex]
+                        .locale,
+                    )
+                  }
+                  tintColor={theme.accent}
+                  appearance={scheme ?? undefined}
+                  style={styles.segment}
+                  accessibilityLabel={t("settings.language")}
+                />
+              </View>
+            )}
+          </SettingsGroup>
 
-        <SettingsGroup title={t("settings.account")}>
-          <SettingsRow
-            icon={{
-              ios: "rectangle.portrait.and.arrow.right",
-              android: "logout",
-            }}
-            label={t("auth.signOut")}
-            destructive
-            onPress={signOut}
-          />
-        </SettingsGroup>
-      </ScrollView>
+          <SettingsGroup title={t("settings.permissions")}>
+            <SettingsSwitchRow
+              icon={{ ios: "bell", android: "notifications" }}
+              label={t("settings.notifications")}
+              value={notificationsToggle.value}
+              onValueChange={() => void notificationsToggle.toggle()}
+            />
+            <SettingsSwitchRow
+              icon={{ ios: "location", android: "location_on" }}
+              label={t("settings.location")}
+              value={locationToggle.value}
+              onValueChange={() => void locationToggle.toggle()}
+              showSeparator
+            />
+          </SettingsGroup>
+
+          <SettingsGroup title={t("settings.account")}>
+            <SettingsRow
+              icon={{
+                ios: "rectangle.portrait.and.arrow.right",
+                android: "logout",
+              }}
+              label={t("auth.signOut")}
+              destructive
+              onPress={signOut}
+            />
+          </SettingsGroup>
+        </ScrollView>
+
+        <Text
+          style={[
+            styles.attribution,
+            { color: theme.textSecondary, paddingBottom: insets.bottom + 8 },
+          ]}
+        >
+          {t("settings.tmdbAttribution")}
+        </Text>
+      </View>
     </AuthGate>
   );
 }
@@ -183,12 +200,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scroll: {
+    flex: 1,
+  },
   content: {
     gap: 20,
     paddingHorizontal: 16,
-    maxWidth: MaxContentWidth,
     width: "100%",
     alignSelf: "center",
+  },
+  attribution: {
+    fontSize: 12,
+    textAlign: "center",
+    paddingHorizontal: 24,
+    paddingTop: 8,
   },
   header: {
     flexDirection: "row",

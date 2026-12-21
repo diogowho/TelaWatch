@@ -6,7 +6,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,6 +13,7 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
+import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { SearchBar } from "@/components/search-bar";
 import { AuthGate } from "@/features/auth";
@@ -31,8 +31,7 @@ function WatchlistSectionContent() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const windowWidth = useWindowDimensions().width;
-  const cellWidth = (windowWidth - 32 - 24) / 3; // 3 cards per row
+  const cellWidth = useGridCellWidth(3);
   const [query, setQuery] = useState("");
   const entries = useWatchlistStore((state) => state.entries);
   const storeStatus = useWatchlistStore((state) => state.status);

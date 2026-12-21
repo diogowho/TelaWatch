@@ -11,7 +11,14 @@ import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
 
 import type { MediaItem } from "../types";
 
-export function MediaCard({ item }: { item: MediaItem }) {
+export function MediaCard({
+  item,
+  width = 120,
+}: {
+  item: MediaItem;
+  /** Cell width, computed by grids so the right number of cards fit per row */
+  width?: number;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
@@ -22,11 +29,12 @@ export function MediaCard({ item }: { item: MediaItem }) {
   const { add, remove } = useWatchlistActions();
   const favorite = useFavoriteEntry(item.id);
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
+  const posterHeight = Math.round((width * 180) / 120);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { width }]}>
       <Pressable
-        style={styles.posterWrap}
+        style={[styles.posterWrap, { width, height: posterHeight }]}
         accessibilityRole="button"
         accessibilityLabel={item.title}
         onPress={() => router.push(`/details/${item.id}`)}
@@ -35,12 +43,21 @@ export function MediaCard({ item }: { item: MediaItem }) {
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
             source={{ uri: item.posterUrl }}
-            style={styles.poster}
+            style={[styles.poster, { width, height: posterHeight }]}
             contentFit="cover"
             transition={150}
           />
         ) : (
-          <View style={[styles.poster, { backgroundColor: item.posterColor }]}>
+          <View
+            style={[
+              styles.poster,
+              {
+                width,
+                height: posterHeight,
+                backgroundColor: item.posterColor,
+              },
+            ]}
+          >
             <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
           </View>
         )}
@@ -107,18 +124,13 @@ export function MediaCard({ item }: { item: MediaItem }) {
 
 const styles = StyleSheet.create({
   card: {
-    width: 120,
     gap: 6,
   },
   posterWrap: {
-    width: 120,
-    height: 180,
     borderRadius: 12,
     overflow: "hidden",
   },
   poster: {
-    width: 120,
-    height: 180,
     alignItems: "center",
     justifyContent: "center",
   },

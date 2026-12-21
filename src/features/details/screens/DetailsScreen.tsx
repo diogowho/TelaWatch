@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "@/i18n";
 import { MaxContentWidth } from "@/constants/theme";
+import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/features/auth";
 import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
@@ -139,6 +140,8 @@ export function DetailsScreen() {
     setStatus: setWatchStatus,
   } = useWatchlistActions();
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
+  // Only cap the text column on wide screens, the backdrop always bleeds full width
+  const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
 
   const openTrailer = () => {
     if (!details?.trailerKey) return;
@@ -182,12 +185,7 @@ export function DetailsScreen() {
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingBottom: insets.bottom + 24,
-          maxWidth: MaxContentWidth,
-          width: "100%",
-          alignSelf: "center",
-        }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
         {status === "loading" && (
           <View style={[styles.center, { paddingTop: insets.top + 200 }]}>
@@ -277,7 +275,16 @@ export function DetailsScreen() {
               </View>
             </View>
 
-            <View style={styles.body}>
+            <View
+              style={[
+                styles.body,
+                {
+                  width: "100%",
+                  maxWidth: contentMaxWidth,
+                  alignSelf: "center",
+                },
+              ]}
+            >
               {user && (
                 <View style={styles.actions}>
                   <ActionButton

@@ -14,21 +14,25 @@ export function ScheduleCard({
   item,
   dateLabel,
   onToggleReminder,
+  width = 120,
 }: {
   item: MediaItem;
   dateLabel?: string;
   onToggleReminder: (reminded: boolean) => void;
+  /** Cell width, computed by grids so the right number of cards fit per row */
+  width?: number;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const reminder = useScheduleReminder(item.id);
   const reminded = reminder !== undefined;
+  const posterHeight = Math.round((width * 180) / 120);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { width }]}>
       <Pressable
-        style={styles.posterWrap}
+        style={[styles.posterWrap, { width, height: posterHeight }]}
         accessibilityRole="button"
         accessibilityLabel={item.title}
         onPress={() => router.push(`/details/${item.id}`)}
@@ -37,12 +41,21 @@ export function ScheduleCard({
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
             source={{ uri: item.posterUrl }}
-            style={styles.poster}
+            style={[styles.poster, { width, height: posterHeight }]}
             contentFit="cover"
             transition={150}
           />
         ) : (
-          <View style={[styles.poster, { backgroundColor: item.posterColor }]}>
+          <View
+            style={[
+              styles.poster,
+              {
+                width,
+                height: posterHeight,
+                backgroundColor: item.posterColor,
+              },
+            ]}
+          >
             <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
           </View>
         )}
@@ -81,18 +94,13 @@ export function ScheduleCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: 120,
     gap: 6,
   },
   posterWrap: {
-    width: 120,
-    height: 180,
     borderRadius: 12,
     overflow: "hidden",
   },
   poster: {
-    width: 120,
-    height: 180,
     alignItems: "center",
     justifyContent: "center",
   },

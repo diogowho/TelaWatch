@@ -76,12 +76,12 @@ export default {
   "profile.done": "Done",
   "profile.favoritesEmpty": "No favorites yet",
   "profile.removeFavorite": "Remove {title}",
-  "profile.tmdbAttribution":
-    "This product uses the TMDB API but is not endorsed or certified by TMDB.",
 
   "settings.title": "Settings",
   "settings.profile": "Profile",
   "settings.editProfile": "Edit profile",
+  "settings.tmdbAttribution":
+    "TelaWatch uses the TMDB API but is not endorsed or certified by TMDB.",
   "editProfile.title": "Edit profile",
   "editProfile.displayName": "Display name",
   "editProfile.displayNamePlaceholder": "Your name",

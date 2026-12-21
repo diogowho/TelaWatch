@@ -13,6 +13,7 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
+import { useGridCellWidth, useGridColumns } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 
 import { CinemaCard } from "../components/CinemaCard";
@@ -30,6 +31,9 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MediaFilter>("all");
+  // Search grid: more columns on wide screens (tablets, landscape)
+  const columns = useGridColumns();
+  const cellWidth = useGridCellWidth(columns);
   const { featured, items, searching, searchLoading, status, error, retry } =
     useHome(query, filter);
   const {
@@ -106,9 +110,11 @@ export function HomeScreen() {
               style={styles.scroll}
               data={items}
               keyExtractor={(item) => item.id}
-              numColumns={3}
+              numColumns={columns}
               columnWrapperStyle={styles.gridRow}
-              renderItem={({ item }) => <MediaCard item={item} />}
+              renderItem={({ item }) => (
+                <MediaCard item={item} width={cellWidth} />
+              )}
               contentContainerStyle={[
                 styles.listContent,
                 // The native tab bar overlays content, so pad past it

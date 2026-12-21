@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { SegmentedControl } from "@expo/ui/community/segmented-control";
@@ -15,6 +14,7 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
+import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
 
@@ -42,9 +42,7 @@ function WatchlistContent() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const windowWidth = useWindowDimensions().width;
-  // 3 cards per row: screen width minus the 16pt page padding and 2 gaps
-  const cellWidth = (windowWidth - 32 - 24) / 3;
+  const cellWidth = useGridCellWidth(3);
   const [typeFilter, setTypeFilter] = useState<WatchlistTypeFilter>("all");
   const entries = useWatchlistStore((state) => state.entries);
   const status = useWatchlistStore((state) => state.status);
