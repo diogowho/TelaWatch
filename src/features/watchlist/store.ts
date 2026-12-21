@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import type { FirestoreErrorLike } from "@/services/firebase/types";
 import type { MediaItem } from "@/types/media";
 
 import {
@@ -12,14 +13,6 @@ import type { WatchStatus, WatchlistEntry } from "./types";
 
 export type WatchlistLoadStatus = "loading" | "ready" | "error";
 
-// Minimal shape of a Firestore error. The SDK's FirestoreError class has a
-// private constructor, so the store uses this shape and can also fabricate
-// its own error for the load timeout
-export interface WatchlistError {
-  code: string;
-  message: string;
-}
-
 // If the first snapshot has not arrived after this, the screen stops spinning
 // and shows the error state instead. The listener stays active, so a late
 // snapshot still flips the store back to ready
@@ -31,9 +24,9 @@ interface WatchlistStore {
   byId: ReadonlyMap<string, WatchlistEntry>;
   status: WatchlistLoadStatus;
   /** Load failure (no first snapshot / listen rejected) */
-  error: WatchlistError | null;
+  error: FirestoreErrorLike | null;
   /** A failed write (e.g. permission denied). Kept until dismissed or a write succeeds */
-  writeError: WatchlistError | null;
+  writeError: FirestoreErrorLike | null;
   /** Auth uid the store is currently subscribed to, null when signed out */
   boundUid: string | null;
   unsubscribe: (() => void) | null;
@@ -46,7 +39,7 @@ interface WatchlistStore {
   retry: () => void;
 }
 
-function asError(error: unknown): WatchlistError {
+function asError(error: unknown): FirestoreErrorLike {
   if (error && typeof error === "object" && "code" in error) {
     const { code, message } = error as { code: string; message: string };
     return { code, message };

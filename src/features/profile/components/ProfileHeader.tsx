@@ -54,7 +54,10 @@ export function ProfileHeader({
           )}
         </View>
       </View>
-      <Text style={[styles.bio, { color: theme.textSecondary }]}>{bio}</Text>
+      {/* The bio stays hidden until the user sets one */}
+      {bio !== "" && (
+        <Text style={[styles.bio, { color: theme.textSecondary }]}>{bio}</Text>
+      )}
     </View>
   );
 }

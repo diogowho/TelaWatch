@@ -5,6 +5,7 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/features/auth";
+import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
 
 import type { MediaItem } from "../types";
@@ -12,9 +13,13 @@ import type { MediaItem } from "../types";
 export function MediaCard({ item }: { item: MediaItem }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  // The watchlist and favorites are gated behind sign-in, so the toggles
+  // only show signed in
   const { user } = useAuth();
   const entry = useWatchlistEntry(item.id);
   const { add, remove } = useWatchlistActions();
+  const favorite = useFavoriteEntry(item.id);
+  const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
 
   return (
     <View style={styles.card}>
@@ -31,6 +36,31 @@ export function MediaCard({ item }: { item: MediaItem }) {
           <View style={[styles.poster, { backgroundColor: item.posterColor }]}>
             <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
           </View>
+        )}
+        {user && (
+          <Pressable
+            style={styles.favoriteToggle}
+            accessibilityRole="button"
+            accessibilityLabel={
+              favorite
+                ? t("favorites.remove", { title: item.title })
+                : t("favorites.add")
+            }
+            hitSlop={8}
+            onPress={() =>
+              favorite ? void removeFavorite(item.id) : void addFavorite(item)
+            }
+          >
+            <SymbolView
+              name={
+                favorite
+                  ? { ios: "heart.fill", android: "favorite" }
+                  : { ios: "heart", android: "favorite_border" }
+              }
+              size={22}
+              tintColor={favorite ? theme.error : "#ffffff"}
+            />
+          </Pressable>
         )}
         {user && (
           <Pressable
@@ -94,6 +124,17 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 6,
     right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "rgba(0,0,0,0.35)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  favoriteToggle: {
+    position: "absolute",
+    top: 6,
+    left: 6,
     width: 24,
     height: 24,
     borderRadius: 12,

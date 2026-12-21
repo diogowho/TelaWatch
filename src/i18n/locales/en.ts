@@ -32,16 +32,21 @@ export default {
     "Could not load your watchlist. Check your connection and try again.",
   "watchlist.errorSave":
     "Could not save to your watchlist. Check your connection and try again.",
-  "watchlist.errorPermission":
-    "Firestore blocked the request.",
+  "watchlist.errorPermission": "Firestore blocked the request.",
   "watchlist.dismissError": "Dismiss error",
   "schedule.title": "Schedule",
   "profile.title": "Profile",
   "profile.settings": "Settings",
   "profile.stats.watched": "Watched",
   "profile.stats.watchlist": "Watchlist",
-  "profile.stats.following": "Following",
-  "profile.stats.followers": "Followers",
+  "profile.stats.favorites": "Favorites",
+  "favorites.add": "Add to favorites",
+  "favorites.remove": "Remove {title} from favorites",
+  "favorites.errorSave":
+    "Could not save your favorites. Check your connection and try again.",
+  "favorites.errorPermission":
+    "Firestore blocked the request.",
+  "favorites.dismissError": "Dismiss error",
   "profile.favorites": "Your favorites",
   "profile.edit": "Edit",
   "profile.done": "Done",

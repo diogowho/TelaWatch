@@ -12,34 +12,17 @@ import {
 } from "firebase/firestore";
 
 import { db } from "@/services/firebase";
+import {
+  storedMediaSchema,
+  timestampSchema,
+} from "@/services/firebase/schemas";
 import type { MediaItem } from "@/types/media";
 
 import type { WatchStatus, WatchlistEntry } from "../types";
 
-// Firestore Timestamps expose seconds/nanoseconds. serverTimestamp() fields
-// come back as null in local snapshots until the server resolves them
-const timestampSchema = z
-  .object({ seconds: z.number(), nanoseconds: z.number() })
-  .nullable()
-  .transform((value) =>
-    value ? new Date(value.seconds * 1000 + value.nanoseconds / 1e6) : null,
-  );
-
-const mediaSchema = z.object({
-  id: z.string(),
-  type: z.enum(["movie", "tv"]),
-  title: z.string(),
-  year: z.number(),
-  genre: z.string(),
-  rating: z.number(),
-  posterUrl: z.string().nullable(),
-  backdropUrl: z.string().nullable(),
-  posterColor: z.string(),
-});
-
 // One document per watchlist entry under users/{uid}/watchlist/{mediaId}
 const watchlistDocSchema = z.object({
-  media: mediaSchema,
+  media: storedMediaSchema,
   status: z.enum(["watching", "watched"]),
   addedAt: timestampSchema,
   updatedAt: timestampSchema,

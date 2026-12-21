@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
+import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 
 import type { WatchStatus, WatchlistEntry } from "../types";
 
@@ -20,6 +21,8 @@ export function WatchlistCard({
   const theme = useTheme();
   const { media, status } = entry;
   const watching = status === "watching";
+  const favorite = useFavoriteEntry(media.id);
+  const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
 
   return (
     <View style={styles.card}>
@@ -38,6 +41,29 @@ export function WatchlistCard({
           </View>
         )}
         {/* Dark circles keep the icons readable over any poster */}
+        <Pressable
+          style={styles.favoriteToggle}
+          accessibilityRole="button"
+          accessibilityLabel={
+            favorite
+              ? t("favorites.remove", { title: media.title })
+              : t("favorites.add")
+          }
+          hitSlop={6}
+          onPress={() =>
+            favorite ? void removeFavorite(media.id) : void addFavorite(media)
+          }
+        >
+          <SymbolView
+            name={
+              favorite
+                ? { ios: "heart.fill", android: "favorite" }
+                : { ios: "heart", android: "favorite_border" }
+            }
+            size={22}
+            tintColor={favorite ? theme.error : "#ffffff"}
+          />
+        </Pressable>
         <View style={styles.actions}>
           <Pressable
             style={styles.action}
@@ -114,6 +140,17 @@ const styles = StyleSheet.create({
     top: 6,
     right: 6,
     gap: 6,
+  },
+  favoriteToggle: {
+    position: "absolute",
+    top: 6,
+    left: 6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   action: {
     width: 22,

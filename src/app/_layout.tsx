@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { I18nProvider } from "@/i18n";
 import { AuthProvider } from "@/features/auth";
+import { FavoritesSync } from "@/features/favorites";
 import { WatchlistSync } from "@/features/watchlist";
 
 // Make the SplashScreen fade out over 800ms instead of cutting abruptly
@@ -15,8 +16,10 @@ export default function RootLayout() {
   return (
     <I18nProvider>
       <AuthProvider>
-        {/* Subscribes the watchlist store to the signed-in user's Firestore */}
+        {/* Subscribe the watchlist and favorites stores to the signed-in
+            user's Firestore collections */}
         <WatchlistSync />
+        <FavoritesSync />
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >

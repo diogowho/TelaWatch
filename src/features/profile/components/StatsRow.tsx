@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
 
-import type { ProfileStats } from "../data/profile";
+import type { ProfileStats } from "../hooks/use-profile";
 
 export function StatsRow({ stats }: { stats: ProfileStats }) {
   const { t, locale } = useTranslation();
@@ -22,8 +22,7 @@ export function StatsRow({ stats }: { stats: ProfileStats }) {
   const items: { labelKey: TranslationKey; value: number }[] = [
     { labelKey: "profile.stats.watched", value: stats.watched },
     { labelKey: "profile.stats.watchlist", value: stats.watchlist },
-    { labelKey: "profile.stats.following", value: stats.following },
-    { labelKey: "profile.stats.followers", value: stats.followers },
+    { labelKey: "profile.stats.favorites", value: stats.favorites },
   ];
 
   return (
