@@ -12,7 +12,7 @@
       "appleTeamId": "4426KQYWBU",
       "bundleIdentifier": "net.diogocastro.telawatch",
       "supportsTablet": true,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/app.icon"
     },
     "android": {
       "package": "net.diogocastro.telawatch",
