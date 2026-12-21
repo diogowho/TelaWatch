@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   doc,
   onSnapshot,
+  runTransaction,
   serverTimestamp,
   setDoc,
   type FirestoreError,
@@ -58,14 +59,69 @@ export function subscribeProfile(
   );
 }
 
-// merge keeps fields that are not part of the update
+// Thrown when the requested handle already belongs to another user
+export class HandleTakenError extends Error {
+  readonly code = "handle-taken";
+}
+
+// merge keeps fields that are not part of the update. When the handle changes
+// it is reserved atomically in a top level handles/{handle} collection, so two
+// users can never end up with the same handle (the security rules also reject
+// creating a handles doc that already exists)
 export async function updateProfileDoc(
   uid: string,
   update: ProfileDocUpdate,
 ): Promise<void> {
-  await setDoc(
-    doc(db, "users", uid),
-    { ...update, updatedAt: serverTimestamp() },
-    { merge: true },
-  );
+  const handleChanging = typeof update.handle === "string";
+  const newHandle = (update.handle ?? "").toLowerCase();
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+
+    // All reads must happen before any write inside a transaction
+    const userSnap = handleChanging ? await transaction.get(userRef) : null;
+    const oldHandle =
+      userSnap !== null && userSnap.exists()
+        ? ((userSnap.data().handle as string | undefined) ?? null)
+        : null;
+
+    const newHandleRef =
+      handleChanging && newHandle !== "" ? doc(db, "handles", newHandle) : null;
+    const newHandleSnap = newHandleRef
+      ? await transaction.get(newHandleRef)
+      : null;
+
+    // Only release the old handle when its reservation doc actually exists
+    // and belongs to this user, deleting a missing doc would be denied by the
+    // rules and fail the whole transaction
+    const releaseOldHandle =
+      handleChanging && oldHandle !== null && oldHandle !== newHandle;
+    const oldHandleRef = releaseOldHandle
+      ? doc(db, "handles", oldHandle)
+      : null;
+    const oldHandleSnap = oldHandleRef
+      ? await transaction.get(oldHandleRef)
+      : null;
+
+    if (newHandleSnap !== null && newHandleSnap.exists()) {
+      if (newHandleSnap.data().uid !== uid) throw new HandleTakenError();
+    } else if (newHandleRef !== null) {
+      transaction.set(newHandleRef, { uid, createdAt: serverTimestamp() });
+    }
+
+    if (
+      oldHandleRef !== null &&
+      oldHandleSnap !== null &&
+      oldHandleSnap.exists() &&
+      oldHandleSnap.data().uid === uid
+    ) {
+      transaction.delete(oldHandleRef);
+    }
+
+    transaction.set(
+      userRef,
+      { ...update, updatedAt: serverTimestamp() },
+      { merge: true },
+    );
+  });
 }

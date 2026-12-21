@@ -11,13 +11,23 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTranslation } from "@/i18n";
+import { useTranslation, type TranslationKey } from "@/i18n";
 import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
-import { GoogleButton, useAuth, useGoogleSignIn } from "@/features/auth";
+import {
+  AppleButton,
+  GoogleButton,
+  useAppleSignIn,
+  useAuth,
+  useGoogleSignIn,
+} from "@/features/auth";
 
 import { useProfileDoc } from "../hooks/use-profile-doc";
-import { updateProfileDoc, type ProfileDoc } from "../services/profile-service";
+import {
+  HandleTakenError,
+  updateProfileDoc,
+  type ProfileDoc,
+} from "../services/profile-service";
 
 const HANDLE_PATTERN = /^[a-z0-9._-]{3,20}$/;
 const BIO_MAX_LENGTH = 160;
@@ -34,7 +44,9 @@ export function EditProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { signInWithGoogle, errorKey } = useGoogleSignIn();
+  const { signInWithGoogle, errorKey: googleErrorKey } = useGoogleSignIn();
+  const { signInWithApple, errorKey: appleErrorKey } = useAppleSignIn();
+  const errorKey = googleErrorKey ?? appleErrorKey;
   const { profile, loaded } = useProfileDoc();
   const contentMaxWidth = useContentMaxWidth(400);
 
@@ -51,6 +63,7 @@ export function EditProfileScreen() {
             {t("editProfile.title")}
           </Text>
           <GoogleButton onPress={signInWithGoogle} />
+          <AppleButton onPress={signInWithApple} />
           {errorKey !== null && (
             <Text style={[styles.error, { color: theme.error }]}>
               {t(errorKey)}
@@ -94,7 +107,7 @@ function ProfileForm({
   const [handleInput, setHandleInput] = useState(initial.handle);
   const [bio, setBio] = useState(initial.bio);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(false);
+  const [errorKey, setErrorKey] = useState<TranslationKey | null>(null);
 
   const handle = normalizeHandle(handleInput);
   const handleValid = handle === "" || HANDLE_PATTERN.test(handle);
@@ -103,7 +116,7 @@ function ProfileForm({
   const save = async () => {
     if (!canSave || !user) return;
     setSaving(true);
-    setError(false);
+    setErrorKey(null);
     try {
       await updateProfileDoc(user.uid, {
         displayName: displayName.trim(),
@@ -112,8 +125,12 @@ function ProfileForm({
       });
       // The profile screen picks the change up through the live subscription
       router.back();
-    } catch {
-      setError(true);
+    } catch (error: unknown) {
+      setErrorKey(
+        error instanceof HandleTakenError
+          ? "editProfile.handleTaken"
+          : "editProfile.error",
+      );
       setSaving(false);
     }
   };
@@ -215,9 +232,9 @@ function ProfileForm({
         </View>
       </View>
 
-      {error && (
+      {errorKey !== null && (
         <Text style={[styles.error, { color: theme.error }]}>
-          {t("editProfile.error")}
+          {t(errorKey)}
         </Text>
       )}
 

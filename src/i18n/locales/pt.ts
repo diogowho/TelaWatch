@@ -100,6 +100,8 @@ export default {
   "editProfile.saving": "A guardar...",
   "editProfile.error":
     "Não foi possível guardar o perfil. Verifica a ligação e tenta novamente.",
+  "editProfile.handleTaken":
+    "Esse nome de utilizador já está em uso. Escolhe outro.",
   "settings.appearance": "Aparência",
   "settings.theme.system": "Automático",
   "settings.theme.light": "Claro",
@@ -116,9 +118,9 @@ export default {
   "auth.gate.message":
     "Entra para manteres a tua lista e agenda sincronizadas entre dispositivos.",
   "auth.gate.continueSignedOut": "Continuar sem sessão",
-  "auth.errors.notConfigured": "O Google Sign-In não está configurado.",
-  "auth.errors.googleDisabled":
-    "O Google Sign-In está desativado. Ativa-o na consola Firebase.",
+  "auth.errors.notConfigured": "O início de sessão não está configurado.",
+  "auth.errors.providerDisabled":
+    "Este método de início de sessão está desativado.",
   "auth.errors.network": "Erro de rede. Verifica a ligação e tenta novamente.",
   "auth.errors.generic": "Algo correu mal. Tenta novamente.",
 
