@@ -45,11 +45,11 @@ export default {
     "Could not load the schedule. Check your connection and try again.",
   "schedule.errorSave":
     "Could not save the reminder. Check your connection and try again.",
-  "schedule.errorPermission":
-    "Firestore blocked the request.",
+  "schedule.errorPermission": "Firestore blocked the request.",
   "schedule.notificationsOff":
     "Notifications are off. Enable them in Settings to get reminder alerts.",
   "schedule.dismissError": "Dismiss error",
+  "notification.reminderBody": "{title} is released today",
   "profile.title": "Profile",
   "profile.settings": "Settings",
   "profile.stats.watched": "Watched",

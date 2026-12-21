@@ -46,11 +46,11 @@ export default {
     "Não foi possível carregar a agenda. Verifica a ligação e tenta novamente.",
   "schedule.errorSave":
     "Não foi possível guardar o lembrete. Verifica a ligação e tenta novamente.",
-  "schedule.errorPermission":
-    "O Firestore bloqueou o pedido.",
+  "schedule.errorPermission": "O Firestore bloqueou o pedido.",
   "schedule.notificationsOff":
     "As notificações estão desligadas. Ativa-as nas Definições para receberes alertas.",
   "schedule.dismissError": "Dispensar erro",
+  "notification.reminderBody": "{title} estreia hoje",
   "profile.title": "Perfil",
   "profile.settings": "Definições",
   "profile.stats.watched": "Vistos",

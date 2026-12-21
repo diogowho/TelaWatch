@@ -1,7 +1,12 @@
 import { useCallback } from "react";
 import * as Notifications from "expo-notifications";
 
+import { useTranslation } from "@/i18n";
 import { useAppPermissions } from "@/hooks/use-app-permissions";
+import {
+  cancelReminderNotification,
+  scheduleReminderNotification,
+} from "@/services/notifications";
 import type { MediaItem } from "@/types/media";
 
 import { useScheduleStore } from "../store";
@@ -16,6 +21,7 @@ export function useScheduleReminder(
 
 /** The schedule actions, stable across renders */
 export function useScheduleActions() {
+  const { t } = useTranslation();
   const add = useScheduleStore((state) => state.add);
   const remove = useScheduleStore((state) => state.remove);
   const dismissError = useScheduleStore((state) => state.dismissError);
@@ -24,9 +30,10 @@ export function useScheduleActions() {
     (state) => state.setNotificationsEnabled,
   );
 
-  // Setting a reminder also asks for notification permission the first time.
-  // The reminder is saved either way (it lives in Firestore), but a denied
-  // request shows a hint pointing at the Settings toggle
+  // Setting a reminder also asks for notification permission the first time
+  // and schedules a local notification for the release date. The reminder is
+  // saved either way (it lives in Firestore), but a denied request shows a
+  // hint pointing at the Settings toggle
   const addReminderWithPermission = useCallback(
     async (media: MediaItem, date: string | null) => {
       const current = await Notifications.getPermissionsAsync();
@@ -43,9 +50,27 @@ export function useScheduleActions() {
         });
       }
       await add(media, date);
+      await scheduleReminderNotification(
+        media.id,
+        media.title,
+        t("notification.reminderBody", { title: media.title }),
+        date,
+      );
     },
-    [add, setHint, setNotificationsEnabled],
+    [add, setHint, setNotificationsEnabled, t],
   );
 
-  return { add: addReminderWithPermission, remove, dismissError };
+  const removeReminder = useCallback(
+    async (mediaId: string) => {
+      await remove(mediaId);
+      await cancelReminderNotification(mediaId);
+    },
+    [remove],
+  );
+
+  return {
+    add: addReminderWithPermission,
+    remove: removeReminder,
+    dismissError,
+  };
 }
