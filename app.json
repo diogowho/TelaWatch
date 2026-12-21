@@ -3,7 +3,7 @@
     "name": "TelaWatch",
     "slug": "telawatch",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "telawatch",
     "githubUrl": "https://github.com/diogowho/TelaWatch",
@@ -11,6 +11,7 @@
     "ios": {
       "appleTeamId": "4426KQYWBU",
       "bundleIdentifier": "net.diogocastro.telawatch",
+      "supportsTablet": true,
       "icon": "./assets/expo.icon"
     },
     "android": {

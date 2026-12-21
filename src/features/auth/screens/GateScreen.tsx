@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
+import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
 import { GoogleButton } from "../components/GoogleButton";
 import { useGoogleSignIn } from "../hooks/use-google-sign-in";
@@ -22,6 +23,7 @@ export function GateScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { signInWithGoogle, errorKey } = useGoogleSignIn();
+  const contentMaxWidth = useContentMaxWidth(400);
 
   const actionChosen = useRef(false);
 
@@ -61,7 +63,7 @@ export function GateScreen() {
         />
       </Pressable>
 
-      <View style={styles.content}>
+      <View style={[styles.content, { maxWidth: contentMaxWidth }]}>
         <SymbolView
           name={{ ios: "person.crop.circle", android: "person" }}
           size={64}
@@ -105,7 +107,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 16,
     justifyContent: "center",
-    maxWidth: 400,
     width: "100%",
     alignSelf: "center",
     paddingBottom: 32,

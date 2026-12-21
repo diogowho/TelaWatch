@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "@/i18n";
+import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
 import { GoogleButton, useAuth, useGoogleSignIn } from "@/features/auth";
 
@@ -35,6 +36,7 @@ export function EditProfileScreen() {
   const { user } = useAuth();
   const { signInWithGoogle, errorKey } = useGoogleSignIn();
   const { profile, loaded } = useProfileDoc();
+  const contentMaxWidth = useContentMaxWidth(400);
 
   if (!user) {
     return (
@@ -44,7 +46,7 @@ export function EditProfileScreen() {
           { backgroundColor: theme.background, paddingTop: 20 },
         ]}
       >
-        <View style={styles.signIn}>
+        <View style={[styles.signIn, { maxWidth: contentMaxWidth }]}>
           <Text style={[styles.title, { color: theme.text }]}>
             {t("editProfile.title")}
           </Text>
@@ -254,7 +256,6 @@ const styles = StyleSheet.create({
     gap: 12,
     alignSelf: "center",
     width: "100%",
-    maxWidth: 400,
   },
   header: {
     flexDirection: "row",

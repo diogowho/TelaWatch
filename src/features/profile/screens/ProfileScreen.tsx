@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { BottomTabInset, MaxContentWidth } from "@/constants/theme";
+import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate, GoogleButton, useGoogleSignIn } from "@/features/auth";
 
@@ -31,6 +32,7 @@ export function ProfileScreen() {
     openSettings,
   } = useProfile();
   const { signInWithGoogle, errorKey } = useGoogleSignIn();
+  const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
 
   return (
     <AuthGate>
@@ -43,6 +45,7 @@ export function ProfileScreen() {
             {
               paddingTop: insets.top,
               paddingBottom: BottomTabInset + insets.bottom + 24,
+              maxWidth: contentMaxWidth,
             },
           ]}
           showsVerticalScrollIndicator={false}
@@ -143,19 +146,6 @@ export function ProfileScreen() {
             </View>
           )}
         </ScrollView>
-
-        {/* Required TMDB attribution, pinned to the bottom of the screen */}
-        <Text
-          style={[
-            styles.attribution,
-            {
-              color: theme.textSecondary,
-              paddingBottom: BottomTabInset + insets.bottom + 8,
-            },
-          ]}
-        >
-          {t("profile.tmdbAttribution")}
-        </Text>
       </View>
     </AuthGate>
   );
@@ -171,7 +161,6 @@ const styles = StyleSheet.create({
   content: {
     gap: 20,
     paddingHorizontal: 16,
-    maxWidth: MaxContentWidth,
     width: "100%",
     alignSelf: "center",
   },
@@ -228,11 +217,5 @@ const styles = StyleSheet.create({
   error: {
     fontSize: 14,
     textAlign: "center",
-  },
-  attribution: {
-    fontSize: 12,
-    textAlign: "center",
-    paddingHorizontal: 24,
-    paddingTop: 8,
   },
 });
