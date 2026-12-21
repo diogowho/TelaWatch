@@ -7,5 +7,18 @@ service cloud.firestore {
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+
+    // Handle reservations, one document per handle. Creating is only allowed
+    // when the document does not exist yet and the caller owns the uid, which
+    // makes handles unique even against hand-crafted requests. Only the
+    // owner can delete or update their own reservation
+    match /handles/{handle} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/handles/$(handle));
+      allow update, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
   }
 }

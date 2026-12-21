@@ -7,7 +7,9 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "@/i18n";
 import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
+import { AppleButton } from "../components/AppleButton";
 import { GoogleButton } from "../components/GoogleButton";
+import { useAppleSignIn } from "../hooks/use-apple-sign-in";
 import { useGoogleSignIn } from "../hooks/use-google-sign-in";
 import { useAuth } from "../hooks/use-auth";
 import { markGateDismissedByGesture } from "../gate-state";
@@ -22,7 +24,9 @@ export function GateScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { signInWithGoogle, errorKey } = useGoogleSignIn();
+  const { signInWithGoogle, errorKey: googleErrorKey } = useGoogleSignIn();
+  const { signInWithApple, errorKey: appleErrorKey } = useAppleSignIn();
+  const errorKey = googleErrorKey ?? appleErrorKey;
   const contentMaxWidth = useContentMaxWidth(400);
 
   const actionChosen = useRef(false);
@@ -33,8 +37,8 @@ export function GateScreen() {
     };
   }, []);
 
-  // A finished Google sign-in updates the user state from the AuthProvider
-  // listener
+  // A finished sign-in (Google or Apple) updates the user state from the
+  // AuthProvider listener
   useEffect(() => {
     if (user) {
       actionChosen.current = true;
@@ -78,6 +82,7 @@ export function GateScreen() {
         </Text>
         <View style={styles.actions}>
           <GoogleButton onPress={signInWithGoogle} />
+          <AppleButton onPress={signInWithApple} />
           {errorKey !== null && (
             <Text style={[styles.error, { color: theme.error }]}>
               {t(errorKey)}
