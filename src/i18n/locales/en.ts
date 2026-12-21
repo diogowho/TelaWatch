@@ -98,6 +98,7 @@ export default {
   "editProfile.saving": "Saving...",
   "editProfile.error":
     "Could not save your profile. Check your connection and try again.",
+  "editProfile.handleTaken": "That handle is already taken. Try another one.",
   "settings.appearance": "Appearance",
   "settings.theme.system": "Automatic",
   "settings.theme.light": "Light",
@@ -114,9 +115,9 @@ export default {
   "auth.gate.message":
     "Sign in to keep your watchlist and schedule in sync across devices.",
   "auth.gate.continueSignedOut": "Continue signed out",
-  "auth.errors.notConfigured": "Google Sign-In is not configured.",
-  "auth.errors.googleDisabled":
-    "Google Sign-In is disabled. Enable it in the Firebase console.",
+  "auth.errors.notConfigured": "Sign-in is not configured on the server.",
+  "auth.errors.providerDisabled":
+    "This sign-in method is disabled.",
   "auth.errors.network": "Network error. Check your connection and try again.",
   "auth.errors.generic": "Something went wrong. Please try again.",
 
