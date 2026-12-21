@@ -292,7 +292,7 @@ export function DetailsScreen() {
                       watchlistEntry?.status === "watched"
                         ? {
                             ios: "checkmark.circle.fill",
-                            android: "check_circle",
+                            android: "add_circle",
                           }
                         : {
                             ios: "checkmark.circle",
