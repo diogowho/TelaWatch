@@ -4,11 +4,17 @@ import { useAuth } from "@/features/auth";
 
 import { subscribeProfile, type ProfileDoc } from "../services/profile-service";
 
-const EMPTY_PROFILE: ProfileDoc = { bio: "", updatedAt: null };
+const EMPTY_PROFILE: ProfileDoc = {
+  displayName: "",
+  handle: "",
+  bio: "",
+  updatedAt: null,
+};
 
 // Subscribes to the user's profile document (users/{uid}). Only the profile
-// screen needs it, so it stays local hook state instead of a global store
-export function useProfileDoc(): ProfileDoc {
+// and settings screens need it, so it stays local hook state instead of a
+// global store
+export function useProfileDoc(): { profile: ProfileDoc; loaded: boolean } {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
   // Tagged with the uid so a stale snapshot from a previous user never shows
@@ -27,5 +33,6 @@ export function useProfileDoc(): ProfileDoc {
     );
   }, [uid]);
 
-  return state?.uid === uid ? state.profile : EMPTY_PROFILE;
+  const loaded = state?.uid === uid;
+  return { profile: loaded ? state.profile : EMPTY_PROFILE, loaded };
 }

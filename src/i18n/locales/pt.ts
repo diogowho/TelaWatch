@@ -45,8 +45,7 @@ export default {
   "favorites.remove": "Remover {title} dos favoritos",
   "favorites.errorSave":
     "Não foi possível guardar os teus favoritos. Verifica a ligação e tenta novamente.",
-  "favorites.errorPermission":
-    "O Firestore bloqueou o pedido.",
+  "favorites.errorPermission": "O Firestore bloqueou o pedido.",
   "favorites.dismissError": "Dispensar erro",
   "profile.favorites": "Os teus favoritos",
   "profile.edit": "Editar",
@@ -57,6 +56,20 @@ export default {
     "Este produto utiliza a API do TMDB, mas não é endossado nem certificado pelo TMDB.",
 
   "settings.title": "Definições",
+  "settings.profile": "Perfil",
+  "settings.editProfile": "Editar perfil",
+  "editProfile.title": "Editar perfil",
+  "editProfile.displayName": "Nome",
+  "editProfile.displayNamePlaceholder": "O teu nome",
+  "editProfile.handle": "Nome de utilizador",
+  "editProfile.handleHint":
+    "3-20 caracteres: letras, números, pontos, underscores ou hífens",
+  "editProfile.bio": "Bio",
+  "editProfile.bioPlaceholder": "Escreve algo sobre ti",
+  "editProfile.save": "Guardar",
+  "editProfile.saving": "A guardar...",
+  "editProfile.error":
+    "Não foi possível guardar o perfil. Verifica a ligação e tenta novamente.",
   "settings.appearance": "Aparência",
   "settings.theme.system": "Automático",
   "settings.theme.light": "Claro",
@@ -81,4 +94,5 @@ export default {
 
   "common.comingSoon": "Em breve",
   "common.retry": "Tentar novamente",
+  "common.cancel": "Cancelar",
 } as const;

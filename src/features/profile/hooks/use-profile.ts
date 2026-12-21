@@ -18,7 +18,7 @@ export interface ProfileStats {
 export function useProfile() {
   const { user } = useAuth();
   const router = useRouter();
-  const { bio } = useProfileDoc();
+  const { profile } = useProfileDoc();
   const favoriteEntries = useFavoritesStore((state) => state.entries);
   const watchlistEntries = useWatchlistStore((state) => state.entries);
   const removeFavorite = useFavoritesStore((state) => state.remove);
@@ -28,8 +28,15 @@ export function useProfile() {
   );
   const [editingFavorites, setEditingFavorites] = useState(false);
 
-  // Derive a handle from the email local part
-  const handle = user?.email ? `@${user.email.split("@")[0]}` : "";
+  // The handle comes from the profile doc, falling back to the email local
+  // part until the user sets one. The display name prefers the stored one,
+  // then the Google account name
+  const handle = profile.handle
+    ? `@${profile.handle}`
+    : user?.email
+      ? `@${user.email.split("@")[0]}`
+      : "";
+  const displayName = profile.displayName || (user?.displayName ?? "");
 
   // Real counts from the Firestore-backed stores, no mock numbers
   const stats = useMemo<ProfileStats>(
@@ -65,7 +72,8 @@ export function useProfile() {
   return {
     user,
     handle,
-    bio,
+    displayName,
+    bio: profile.bio,
     stats,
     favorites,
     editingFavorites,

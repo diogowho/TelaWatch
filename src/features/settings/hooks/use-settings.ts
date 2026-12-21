@@ -6,6 +6,7 @@ import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 
 import { useAuth } from "@/features/auth";
+import { useProfileDoc } from "@/features/profile";
 import { useTranslation } from "@/i18n";
 import { useAppPermissions } from "@/hooks/use-app-permissions";
 import {
@@ -22,6 +23,7 @@ export function useSettings() {
   const router = useRouter();
   const { signOut } = useAuth();
   const { locale, setLocale } = useTranslation();
+  const { profile } = useProfileDoc();
   const preference = useThemePreference((state) => state.preference);
   const setPreference = useThemePreference((state) => state.setPreference);
   const notificationsEnabled = useAppPermissions(
@@ -39,6 +41,13 @@ export function useSettings() {
   const goBack = useCallback(() => {
     router.back();
   }, [router]);
+
+  const openEditProfile = useCallback(() => {
+    router.push("/edit-profile");
+  }, [router]);
+
+  // Shown as the value of the "Edit profile" row
+  const profileHandle = profile.handle ? `@${profile.handle}` : undefined;
 
   const handleSignOut = useCallback(() => {
     void signOut();
@@ -88,6 +97,8 @@ export function useSettings() {
 
   return {
     goBack,
+    openEditProfile,
+    profileHandle,
     preference,
     setPreference,
     locale,

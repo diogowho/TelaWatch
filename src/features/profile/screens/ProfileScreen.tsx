@@ -19,6 +19,7 @@ export function ProfileScreen() {
   const {
     user,
     handle,
+    displayName,
     bio,
     stats,
     favorites,
@@ -87,7 +88,12 @@ export function ProfileScreen() {
                   </Pressable>
                 </View>
               )}
-              <ProfileHeader user={user} handle={handle} bio={bio} />
+              <ProfileHeader
+                user={user}
+                handle={handle}
+                displayName={displayName}
+                bio={bio}
+              />
               <StatsRow stats={stats} />
 
               <View style={styles.sectionHeader}>

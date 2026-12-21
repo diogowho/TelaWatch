@@ -33,6 +33,8 @@ export function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const {
     goBack,
+    openEditProfile,
+    profileHandle,
     preference,
     setPreference,
     locale,
@@ -81,6 +83,16 @@ export function SettingsScreen() {
         <Text style={[styles.title, { color: theme.text }]}>
           {t("settings.title")}
         </Text>
+
+        <SettingsGroup title={t("settings.profile")}>
+          <SettingsRow
+            icon={{ ios: "person.crop.circle", android: "person" }}
+            label={t("settings.editProfile")}
+            value={profileHandle}
+            chevron
+            onPress={openEditProfile}
+          />
+        </SettingsGroup>
 
         <SettingsGroup title={t("settings.appearance")}>
           <View style={styles.segmentCell}>

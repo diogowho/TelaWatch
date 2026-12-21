@@ -7,14 +7,17 @@ import { useTheme } from "@/hooks/use-theme";
 export function ProfileHeader({
   user,
   handle,
+  displayName,
   bio,
 }: {
   user: User;
   handle: string;
+  displayName: string;
   bio: string;
 }) {
   const theme = useTheme();
-  const name = user.displayName ?? user.email ?? "";
+  // The stored display name wins, then the Google account name if doesn't exist
+  const name = displayName || user.displayName || user.email || "";
 
   return (
     <View style={styles.header}>

@@ -44,8 +44,7 @@ export default {
   "favorites.remove": "Remove {title} from favorites",
   "favorites.errorSave":
     "Could not save your favorites. Check your connection and try again.",
-  "favorites.errorPermission":
-    "Firestore blocked the request.",
+  "favorites.errorPermission": "Firestore blocked the request.",
   "favorites.dismissError": "Dismiss error",
   "profile.favorites": "Your favorites",
   "profile.edit": "Edit",
@@ -56,6 +55,20 @@ export default {
     "This product uses the TMDB API but is not endorsed or certified by TMDB.",
 
   "settings.title": "Settings",
+  "settings.profile": "Profile",
+  "settings.editProfile": "Edit profile",
+  "editProfile.title": "Edit profile",
+  "editProfile.displayName": "Display name",
+  "editProfile.displayNamePlaceholder": "Your name",
+  "editProfile.handle": "Handle",
+  "editProfile.handleHint":
+    "3-20 characters: letters, numbers, dots, underscores or hyphens",
+  "editProfile.bio": "Bio",
+  "editProfile.bioPlaceholder": "Say something about yourself",
+  "editProfile.save": "Save",
+  "editProfile.saving": "Saving...",
+  "editProfile.error":
+    "Could not save your profile. Check your connection and try again.",
   "settings.appearance": "Appearance",
   "settings.theme.system": "Automatic",
   "settings.theme.light": "Light",
@@ -80,4 +93,5 @@ export default {
 
   "common.comingSoon": "Coming soon",
   "common.retry": "Retry",
+  "common.cancel": "Cancel",
 } as const;
