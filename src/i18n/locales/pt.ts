@@ -9,6 +9,10 @@ export default {
   "home.title": "Início",
   "home.searchPlaceholder": "Pesquisar filmes e séries...",
   "home.notifications": "Notificações",
+  "notifications.title": "Notificações",
+  "notifications.empty": "Ainda sem notificações",
+  "notifications.emptyHint":
+    "Os lembretes que adicionares na Agenda aparecem aqui",
   "home.featured": "Destaque",
   "home.popularThisWeek": "Popular esta semana",
   "home.cinemas": "Cinemas perto de ti",
