@@ -9,6 +9,10 @@ export default {
   "home.title": "Home",
   "home.searchPlaceholder": "Search movies & TV shows...",
   "home.notifications": "Notifications",
+  "notifications.title": "Notifications",
+  "notifications.empty": "No notifications yet",
+  "notifications.emptyHint":
+    "Reminders you add on the Schedule tab show up here",
   "home.featured": "Featured",
   "home.popularThisWeek": "Popular this week",
   "home.cinemas": "Cinemas near you",
