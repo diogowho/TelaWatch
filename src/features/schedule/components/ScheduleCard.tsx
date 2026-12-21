@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 
@@ -20,12 +21,18 @@ export function ScheduleCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const reminder = useScheduleReminder(item.id);
   const reminded = reminder !== undefined;
 
   return (
     <View style={styles.card}>
-      <View style={styles.posterWrap}>
+      <Pressable
+        style={styles.posterWrap}
+        accessibilityRole="button"
+        accessibilityLabel={item.title}
+        onPress={() => router.push(`/details/${item.id}`)}
+      >
         {item.posterUrl ? (
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
@@ -60,7 +67,7 @@ export function ScheduleCard({
             tintColor={reminded ? theme.accent : "#ffffff"}
           />
         </Pressable>
-      </View>
+      </Pressable>
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {item.title}
       </Text>

@@ -115,6 +115,17 @@ export default {
   "auth.errors.network": "Network error. Check your connection and try again.",
   "auth.errors.generic": "Something went wrong. Please try again.",
 
+  "details.trailer": "Trailer",
+  "details.cast": "Cast",
+  "details.whereToWatch": "Where to watch",
+  "details.streaming": "Streaming",
+  "details.rentBuy": "Rent or buy",
+  "details.directedBy": "Directed by {name}",
+  "details.createdBy": "Created by {name}",
+  "details.votes": "{count} votes",
+  "details.error":
+    "Could not load the details. Check your connection and try again.",
+
   "common.comingSoon": "Coming soon",
   "common.retry": "Retry",
   "common.cancel": "Cancel",

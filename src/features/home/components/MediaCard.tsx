@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 
@@ -13,6 +14,7 @@ import type { MediaItem } from "../types";
 export function MediaCard({ item }: { item: MediaItem }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   // The watchlist and favorites are gated behind sign-in, so the toggles
   // only show signed in
   const { user } = useAuth();
@@ -23,7 +25,12 @@ export function MediaCard({ item }: { item: MediaItem }) {
 
   return (
     <View style={styles.card}>
-      <View style={styles.posterWrap}>
+      <Pressable
+        style={styles.posterWrap}
+        accessibilityRole="button"
+        accessibilityLabel={item.title}
+        onPress={() => router.push(`/details/${item.id}`)}
+      >
         {item.posterUrl ? (
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
@@ -87,7 +94,7 @@ export function MediaCard({ item }: { item: MediaItem }) {
             />
           </Pressable>
         )}
-      </View>
+      </Pressable>
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {item.title}
       </Text>

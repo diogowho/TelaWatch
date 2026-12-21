@@ -1,15 +1,31 @@
+import { z } from "zod";
+
 import type { Locale } from "@/i18n";
 import { ApiError, fetchCached } from "@/services/api";
-import type { MediaItem, MediaType } from "@/types/media";
+import type {
+  CastMember,
+  MediaDetails,
+  MediaItem,
+  MediaType,
+  WatchProvider,
+} from "@/types/media";
 
 import {
   genreListSchema,
+  movieCreditsSchema,
+  movieDetailsSchema,
+  movieReleaseDatesSchema,
   onTheAirTvSchema,
   popularMoviesSchema,
   popularTvSchema,
+  providersSchema,
   searchMultiSchema,
   trendingMoviesSchema,
+  tvContentRatingsSchema,
+  tvCreditsSchema,
+  tvDetailsSchema,
   upcomingMoviesSchema,
+  videosSchema,
   type MovieResult,
   type MultiResult,
   type TvResult,
@@ -26,6 +42,10 @@ const TTL = {
   onTheAir: 6 * 60 * 60 * 1000,
   genres: 24 * 60 * 60 * 1000,
   search: 15 * 60 * 1000,
+  details: 24 * 60 * 60 * 1000,
+  credits: 24 * 60 * 60 * 1000,
+  videos: 6 * 60 * 60 * 1000,
+  providers: 6 * 60 * 60 * 1000,
 } as const;
 
 const apiKey = process.env.EXPO_PUBLIC_TMDB_API_KEY ?? "";
@@ -273,4 +293,211 @@ export async function searchMulti(
   return data.results
     .map(toMultiItem)
     .filter((item): item is MediaItem => item !== null);
+}
+
+function pickTrailer(videos: z.infer<typeof videosSchema>): string | null {
+  const youtube = videos.results.filter((video) => video.site === "YouTube");
+  const trailers = youtube.filter((video) => video.type === "Trailer");
+  return (
+    (trailers.find((video) => video.official) ?? trailers[0] ?? youtube[0])
+      ?.key ?? null
+  );
+}
+
+function toProvider(provider: {
+  provider_id: number;
+  provider_name: string;
+  logo_path: string | null;
+}): WatchProvider {
+  return {
+    id: provider.provider_id,
+    name: provider.provider_name,
+    logoUrl: imageUrl(provider.logo_path, "w92"),
+  };
+}
+
+// The providers response contains every country, so pick the device's region
+// and fall back to the US when the region has no entry
+function pickRegionProviders(
+  providers: z.infer<typeof providersSchema>,
+  country: string,
+) {
+  return providers.results[country] ?? providers.results.US ?? {};
+}
+
+// Full details for one "movie-123" / "tv-456" id, assembled from the TMDB
+// details, credits, videos, watch providers and age rating endpoints
+export async function getMediaDetails(
+  mediaId: string,
+  locale: Locale,
+  country: string,
+): Promise<MediaDetails> {
+  const [type, rawId] = mediaId.split("-");
+  const tmdbId = Number(rawId);
+  const mediaType = type as MediaType;
+  const language = tmdbLanguage(locale);
+
+  const get = async <T>(
+    path: string,
+    schema: z.ZodType<T>,
+    cacheKey: string,
+    ttl: number,
+    params: Record<string, string> = {},
+  ): Promise<T> => {
+    const request = buildRequest(path, { language, ...params });
+    return fetchCached(cacheKey, request.url, schema, ttl, request.init);
+  };
+
+  if (mediaType === "movie") {
+    const [details, credits, videos, providers, releaseDates] =
+      await Promise.all([
+        get(
+          `/movie/${tmdbId}`,
+          movieDetailsSchema,
+          `tmdb:movie:${tmdbId}:details:${locale}`,
+          TTL.details,
+        ),
+        get(
+          `/movie/${tmdbId}/credits`,
+          movieCreditsSchema,
+          `tmdb:movie:${tmdbId}:credits:${locale}`,
+          TTL.credits,
+        ),
+        get(
+          `/movie/${tmdbId}/videos`,
+          videosSchema,
+          `tmdb:movie:${tmdbId}:videos`,
+          TTL.videos,
+        ),
+        get(
+          `/movie/${tmdbId}/watch/providers`,
+          providersSchema,
+          `tmdb:movie:${tmdbId}:providers:${locale}`,
+          TTL.providers,
+        ),
+        get(
+          `/movie/${tmdbId}/release_dates`,
+          movieReleaseDatesSchema,
+          `tmdb:movie:${tmdbId}:release_dates`,
+          TTL.details,
+        ),
+      ]);
+
+    const countryEntry =
+      releaseDates.results.find((entry) => entry.iso_3166_1 === "US") ??
+      releaseDates.results.find((entry) => entry.iso_3166_1 === country);
+    const certification =
+      countryEntry?.release_dates.find(
+        (release) => release.certification !== "",
+      )?.certification ?? null;
+    const regionProviders = pickRegionProviders(providers, country);
+
+    return {
+      media: {
+        id: mediaId,
+        type: "movie",
+        title: details.title,
+        year: yearOf(details.release_date),
+        genre: details.genres[0]?.name ?? "",
+        rating: details.vote_average,
+        posterUrl: imageUrl(details.poster_path, "w500"),
+        backdropUrl: imageUrl(details.backdrop_path, "w1280"),
+        releaseDate: details.release_date || null,
+        posterColor: fallbackColor(details.id),
+      },
+      overview: details.overview,
+      genres: details.genres.map((genre) => genre.name),
+      votes: details.vote_count,
+      runtimeMinutes: details.runtime,
+      certification,
+      director:
+        credits.crew.find((member) => member.job === "Director")?.name ?? null,
+      cast: credits.cast.slice(0, 12).map((member): CastMember => ({
+        id: member.id,
+        name: member.name,
+        character: member.character,
+        profileUrl: imageUrl(member.profile_path, "w185"),
+      })),
+      trailerKey: pickTrailer(videos),
+      streaming: (regionProviders.flatrate ?? []).map(toProvider),
+      rentBuy: [
+        ...(regionProviders.rent ?? []),
+        ...(regionProviders.buy ?? []),
+      ].map(toProvider),
+    };
+  }
+
+  const [details, credits, videos, providers, ratings] = await Promise.all([
+    get(
+      `/tv/${tmdbId}`,
+      tvDetailsSchema,
+      `tmdb:tv:${tmdbId}:details:${locale}`,
+      TTL.details,
+    ),
+    get(
+      `/tv/${tmdbId}/aggregate_credits`,
+      tvCreditsSchema,
+      `tmdb:tv:${tmdbId}:credits:${locale}`,
+      TTL.credits,
+    ),
+    get(
+      `/tv/${tmdbId}/videos`,
+      videosSchema,
+      `tmdb:tv:${tmdbId}:videos`,
+      TTL.videos,
+    ),
+    get(
+      `/tv/${tmdbId}/watch/providers`,
+      providersSchema,
+      `tmdb:tv:${tmdbId}:providers:${locale}`,
+      TTL.providers,
+    ),
+    get(
+      `/tv/${tmdbId}/content_ratings`,
+      tvContentRatingsSchema,
+      `tmdb:tv:${tmdbId}:ratings`,
+      TTL.details,
+    ),
+  ]);
+
+  const countryRating =
+    ratings.results.find((entry) => entry.iso_3166_1 === "US") ??
+    ratings.results.find((entry) => entry.iso_3166_1 === country);
+  const regionProviders = pickRegionProviders(providers, country);
+
+  return {
+    media: {
+      id: mediaId,
+      type: "tv",
+      title: details.name,
+      year: yearOf(details.first_air_date),
+      genre: details.genres[0]?.name ?? "",
+      rating: details.vote_average,
+      posterUrl: imageUrl(details.poster_path, "w500"),
+      backdropUrl: imageUrl(details.backdrop_path, "w1280"),
+      releaseDate: null,
+      posterColor: fallbackColor(details.id),
+    },
+    overview: details.overview,
+    genres: details.genres.map((genre) => genre.name),
+    votes: details.vote_count,
+    runtimeMinutes: details.episode_run_time[0] ?? null,
+    certification:
+      countryRating?.rating && countryRating.rating !== ""
+        ? countryRating.rating
+        : null,
+    director: details.created_by[0]?.name ?? null,
+    cast: credits.cast.slice(0, 12).map((member): CastMember => ({
+      id: member.id,
+      name: member.name,
+      character: member.roles[0]?.character ?? "",
+      profileUrl: imageUrl(member.profile_path, "w185"),
+    })),
+    trailerKey: pickTrailer(videos),
+    streaming: (regionProviders.flatrate ?? []).map(toProvider),
+    rentBuy: [
+      ...(regionProviders.rent ?? []),
+      ...(regionProviders.buy ?? []),
+    ].map(toProvider),
+  };
 }

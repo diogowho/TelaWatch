@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 
@@ -19,6 +20,7 @@ export function WatchlistCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const { media, status } = entry;
   const watching = status === "watching";
   const favorite = useFavoriteEntry(media.id);
@@ -26,7 +28,12 @@ export function WatchlistCard({
 
   return (
     <View style={styles.card}>
-      <View style={styles.posterWrap}>
+      <Pressable
+        style={styles.posterWrap}
+        accessibilityRole="button"
+        accessibilityLabel={media.title}
+        onPress={() => router.push(`/details/${media.id}`)}
+      >
         {media.posterUrl ? (
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
@@ -102,7 +109,7 @@ export function WatchlistCard({
             />
           </Pressable>
         </View>
-      </View>
+      </Pressable>
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {media.title}
       </Text>

@@ -117,6 +117,17 @@ export default {
   "auth.errors.network": "Erro de rede. Verifica a ligação e tenta novamente.",
   "auth.errors.generic": "Algo correu mal. Tenta novamente.",
 
+  "details.trailer": "Trailer",
+  "details.cast": "Elenco",
+  "details.whereToWatch": "Onde ver",
+  "details.streaming": "Streaming",
+  "details.rentBuy": "Alugar ou comprar",
+  "details.directedBy": "Realizado por {name}",
+  "details.createdBy": "Criado por {name}",
+  "details.votes": "{count} votos",
+  "details.error":
+    "Não foi possível carregar os detalhes. Verifica a ligação e tenta novamente.",
+
   "common.comingSoon": "Em breve",
   "common.retry": "Tentar novamente",
   "common.cancel": "Cancelar",

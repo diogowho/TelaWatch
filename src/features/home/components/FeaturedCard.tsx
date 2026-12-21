@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 
@@ -11,6 +12,7 @@ import type { FeaturedItem } from "../types";
 export function FeaturedCard({ item }: { item: FeaturedItem }) {
   const { t, locale } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const { media, cinema } = item;
   const distance = useMemo(
     () =>
@@ -25,7 +27,12 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
 
   return (
     <View style={styles.card}>
-      <View style={[styles.backdrop, { backgroundColor: media.posterColor }]}>
+      <Pressable
+        style={[styles.backdrop, { backgroundColor: media.posterColor }]}
+        accessibilityRole="button"
+        accessibilityLabel={media.title}
+        onPress={() => router.push(`/details/${media.id}`)}
+      >
         {media.backdropUrl && (
           <Image
             source={{ uri: media.backdropUrl }}
@@ -44,7 +51,7 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
             {media.genre ? ` · ${media.genre}` : ""} · {media.rating.toFixed(1)}
           </Text>
         </View>
-      </View>
+      </Pressable>
       {cinema && distance !== null && (
         <View style={styles.cinemaRow}>
           <SymbolView
