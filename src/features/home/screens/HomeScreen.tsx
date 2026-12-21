@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -28,6 +29,7 @@ import type { MediaFilter } from "../types";
 export function HomeScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MediaFilter>("all");
@@ -60,6 +62,7 @@ export function HomeScreen() {
           {t("app.name")}
         </Text>
         <Pressable
+          onPress={() => router.push("/notifications")}
           accessibilityRole="button"
           accessibilityLabel={t("home.notifications")}
           hitSlop={8}

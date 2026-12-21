@@ -26,7 +26,6 @@ export default function RootLayout() {
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
           <Stack screenOptions={{ headerShown: false }}>
-            {/* The sign-in gate and the profile editor open as native sheets */}
             <Stack.Screen
               name="auth/gate"
               options={{ presentation: "formSheet" }}
@@ -34,6 +33,10 @@ export default function RootLayout() {
             <Stack.Screen
               name="edit-profile"
               options={{ presentation: "formSheet" }}
+            />
+            <Stack.Screen
+              name="notifications"
+              options={{ presentation: "pageSheet" }}
             />
           </Stack>
         </ThemeProvider>
