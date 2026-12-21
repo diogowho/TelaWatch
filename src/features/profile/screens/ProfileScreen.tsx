@@ -25,6 +25,8 @@ export function ProfileScreen() {
     editingFavorites,
     toggleEditFavorites,
     removeFavorite,
+    favoritesError,
+    dismissFavoritesError,
     openSettings,
   } = useProfile();
   const { signInWithGoogle, errorKey } = useGoogleSignIn();
@@ -60,6 +62,31 @@ export function ProfileScreen() {
 
           {user ? (
             <>
+              {/* A rejected favorite write (e.g. Firestore rules not
+                  deployed) drops the local pending entry, so say so */}
+              {favoritesError !== null && (
+                <View style={[styles.banner, { backgroundColor: theme.error }]}>
+                  <Text style={styles.bannerText}>
+                    {t(
+                      favoritesError.code === "permission-denied"
+                        ? "favorites.errorPermission"
+                        : "favorites.errorSave",
+                    )}
+                  </Text>
+                  <Pressable
+                    onPress={dismissFavoritesError}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("favorites.dismissError")}
+                    hitSlop={8}
+                  >
+                    <SymbolView
+                      name={{ ios: "xmark", android: "close" }}
+                      size={16}
+                      tintColor="#ffffff"
+                    />
+                  </Pressable>
+                </View>
+              )}
               <ProfileHeader user={user} handle={handle} bio={bio} />
               <StatsRow stats={stats} />
 
@@ -153,6 +180,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: "600",
+  },
+  banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  bannerText: {
+    flex: 1,
+    color: "#ffffff",
+    fontSize: 13,
   },
   edit: {
     fontSize: 15,

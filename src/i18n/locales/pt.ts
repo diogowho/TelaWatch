@@ -33,16 +33,21 @@ export default {
     "Não foi possível carregar a tua lista. Verifica a ligação e tenta novamente.",
   "watchlist.errorSave":
     "Não foi possível guardar na tua lista. Verifica a ligação e tenta novamente.",
-  "watchlist.errorPermission":
-    "O Firestore bloqueou o pedido.",
+  "watchlist.errorPermission": "O Firestore bloqueou o pedido.",
   "watchlist.dismissError": "Dispensar erro",
   "schedule.title": "Agenda",
   "profile.title": "Perfil",
   "profile.settings": "Definições",
   "profile.stats.watched": "Vistos",
   "profile.stats.watchlist": "Lista",
-  "profile.stats.following": "A seguir",
-  "profile.stats.followers": "Seguidores",
+  "profile.stats.favorites": "Favoritos",
+  "favorites.add": "Adicionar aos favoritos",
+  "favorites.remove": "Remover {title} dos favoritos",
+  "favorites.errorSave":
+    "Não foi possível guardar os teus favoritos. Verifica a ligação e tenta novamente.",
+  "favorites.errorPermission":
+    "O Firestore bloqueou o pedido.",
+  "favorites.dismissError": "Dispensar erro",
   "profile.favorites": "Os teus favoritos",
   "profile.edit": "Editar",
   "profile.done": "Concluir",
