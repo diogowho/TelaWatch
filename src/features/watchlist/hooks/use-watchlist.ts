@@ -12,5 +12,6 @@ export function useWatchlistActions() {
   const setStatus = useWatchlistStore((state) => state.setStatus);
   const remove = useWatchlistStore((state) => state.remove);
   const retry = useWatchlistStore((state) => state.retry);
-  return { add, setStatus, remove, retry };
+  const dismissError = useWatchlistStore((state) => state.dismissError);
+  return { add, setStatus, remove, retry, dismissError };
 }
