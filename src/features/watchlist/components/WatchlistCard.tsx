@@ -1,0 +1,133 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { SymbolView } from "expo-symbols";
+
+import { useTranslation } from "@/i18n";
+import { useTheme } from "@/hooks/use-theme";
+
+import type { WatchStatus, WatchlistEntry } from "../types";
+
+export function WatchlistCard({
+  entry,
+  onSetStatus,
+  onRemove,
+}: {
+  entry: WatchlistEntry;
+  onSetStatus: (mediaId: string, status: WatchStatus) => void;
+  onRemove: (mediaId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { media, status } = entry;
+  const watching = status === "watching";
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.posterWrap}>
+        {media.posterUrl ? (
+          // expo-image caches posters on disk, so repeated renders are instant
+          <Image
+            source={{ uri: media.posterUrl }}
+            style={styles.poster}
+            contentFit="cover"
+            transition={150}
+          />
+        ) : (
+          <View style={[styles.poster, { backgroundColor: media.posterColor }]}>
+            <Text style={styles.posterInitial}>{media.title.charAt(0)}</Text>
+          </View>
+        )}
+        {/* Dark circles keep the icons readable over any poster */}
+        <View style={styles.actions}>
+          <Pressable
+            style={styles.action}
+            accessibilityRole="button"
+            accessibilityLabel={
+              watching
+                ? t("watchlist.markWatched")
+                : t("watchlist.markWatching")
+            }
+            hitSlop={6}
+            onPress={() =>
+              onSetStatus(media.id, watching ? "watched" : "watching")
+            }
+          >
+            <SymbolView
+              name={
+                watching
+                  ? { ios: "checkmark.circle.fill", android: "check_circle" }
+                  : { ios: "arrow.uturn.backward.circle.fill", android: "undo" }
+              }
+              size={22}
+              tintColor="#ffffff"
+            />
+          </Pressable>
+          <Pressable
+            style={styles.action}
+            accessibilityRole="button"
+            accessibilityLabel={t("watchlist.remove", { title: media.title })}
+            hitSlop={6}
+            onPress={() => onRemove(media.id)}
+          >
+            <SymbolView
+              name={{ ios: "xmark.circle.fill", android: "cancel" }}
+              size={22}
+              tintColor="#ffffff"
+            />
+          </Pressable>
+        </View>
+      </View>
+      <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
+        {media.title}
+      </Text>
+      <Text style={[styles.meta, { color: theme.textSecondary }]}>
+        {media.year > 0 ? media.year : "—"} · {media.rating.toFixed(1)}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    width: 120,
+    gap: 6,
+  },
+  posterWrap: {
+    width: 120,
+    height: 180,
+    borderRadius: 12,
+    overflow: "hidden",
+  },
+  poster: {
+    width: 120,
+    height: 180,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  posterInitial: {
+    color: "#ffffff",
+    fontSize: 32,
+    fontWeight: "700",
+  },
+  actions: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    gap: 6,
+  },
+  action: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  meta: {
+    fontSize: 12,
+  },
+});

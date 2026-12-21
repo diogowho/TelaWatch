@@ -6,6 +6,11 @@ import {
   initializeAuth,
   type Auth,
 } from "firebase/auth";
+import {
+  getFirestore,
+  initializeFirestore,
+  type Firestore,
+} from "firebase/firestore";
 
 // EXPO_PUBLIC_* environment variables are inlined by Expo at build time
 const firebaseConfig = {
@@ -30,4 +35,15 @@ try {
   auth = getAuth(app);
 }
 
-export { auth };
+// React Native's fetch cannot stream request bodies, which breaks Firestore's
+// default WebChannel transport ("Could not reach Cloud Firestore backend"),
+// so force the long-polling transport
+let db: Firestore;
+try {
+  db = initializeFirestore(app, { experimentalForceLongPolling: true });
+} catch {
+  // Already initialized by a previous run of this module
+  db = getFirestore(app);
+}
+
+export { auth, db };

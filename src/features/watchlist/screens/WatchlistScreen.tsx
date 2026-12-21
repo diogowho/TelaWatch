@@ -1,10 +1,223 @@
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SegmentedControl } from "@expo/ui/community/segmented-control";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useTranslation, type TranslationKey } from "@/i18n";
+import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
+
+import { WatchlistCard } from "../components/WatchlistCard";
+import { useWatchlistActions } from "../hooks/use-watchlist";
+import { useWatchlistStore } from "../store";
+import type { WatchStatus, WatchlistTypeFilter } from "../types";
+
+// Reuses the Home filter labels so "All / Movies / TV Shows" reads the same
+// everywhere
+const TYPE_FILTERS: { key: WatchlistTypeFilter; labelKey: TranslationKey }[] = [
+  { key: "all", labelKey: "home.filters.all" },
+  { key: "movie", labelKey: "home.filters.movies" },
+  { key: "tv", labelKey: "home.filters.tv" },
+];
+
+const SECTIONS: { status: WatchStatus; labelKey: TranslationKey }[] = [
+  { status: "watching", labelKey: "watchlist.watching" },
+  { status: "watched", labelKey: "watchlist.watched" },
+];
+
+function WatchlistContent() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const [typeFilter, setTypeFilter] = useState<WatchlistTypeFilter>("all");
+  const entries = useWatchlistStore((state) => state.entries);
+  const status = useWatchlistStore((state) => state.status);
+  const { setStatus, remove, retry } = useWatchlistActions();
+
+  const sections = useMemo(() => {
+    const filtered = entries.filter(
+      (entry) => typeFilter === "all" || entry.media.type === typeFilter,
+    );
+    return SECTIONS.map((section) => ({
+      ...section,
+      items: filtered.filter((entry) => entry.status === section.status),
+    }));
+  }, [entries, typeFilter]);
+
+  const empty = sections.every((section) => section.items.length === 0);
+
+  return (
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.background, paddingTop: insets.top },
+      ]}
+    >
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {t("watchlist.title")}
+        </Text>
+      </View>
+
+      <SegmentedControl
+        values={TYPE_FILTERS.map((filter) => t(filter.labelKey))}
+        selectedIndex={TYPE_FILTERS.findIndex(
+          (filter) => filter.key === typeFilter,
+        )}
+        onChange={(event) =>
+          setTypeFilter(
+            TYPE_FILTERS[event.nativeEvent.selectedSegmentIndex]?.key ?? "all",
+          )
+        }
+        tintColor={theme.accent}
+        style={styles.filter}
+      />
+
+      {status === "loading" && (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.accent} />
+        </View>
+      )}
+
+      {status === "error" && (
+        <View style={styles.center}>
+          <Text style={[styles.errorText, { color: theme.text }]}>
+            {t("watchlist.error")}
+          </Text>
+          <Pressable
+            onPress={retry}
+            style={[styles.retryButton, { backgroundColor: theme.accent }]}
+          >
+            <Text style={styles.retryText}>{t("common.retry")}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {status === "ready" && empty && (
+        <View style={styles.center}>
+          <Text style={[styles.emptyTitle, { color: theme.text }]}>
+            {t("watchlist.empty")}
+          </Text>
+          <Text style={[styles.emptyHint, { color: theme.textSecondary }]}>
+            {t("watchlist.emptyHint")}
+          </Text>
+        </View>
+      )}
+
+      {status === "ready" && !empty && (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+        >
+          {sections.map(
+            (section) =>
+              section.items.length > 0 && (
+                <View key={section.status} style={styles.section}>
+                  <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                    {t(section.labelKey)}
+                  </Text>
+                  <FlatList
+                    data={section.items}
+                    keyExtractor={(entry) => entry.id}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    renderItem={({ item }) => (
+                      <WatchlistCard
+                        entry={item}
+                        onSetStatus={(mediaId, nextStatus) =>
+                          void setStatus(mediaId, nextStatus)
+                        }
+                        onRemove={(mediaId) => void remove(mediaId)}
+                      />
+                    )}
+                    contentContainerStyle={styles.carouselContent}
+                  />
+                </View>
+              ),
+          )}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
 
 export function WatchlistScreen() {
   return (
     <AuthGate>
-      <PlaceholderScreen titleKey="watchlist.title" />
+      <WatchlistContent />
     </AuthGate>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+  },
+  filter: {
+    alignSelf: "stretch",
+  },
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 16,
+  },
+  errorText: {
+    fontSize: 15,
+    textAlign: "center",
+    paddingHorizontal: 24,
+  },
+  retryButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  retryText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: "600",
+  },
+  emptyHint: {
+    fontSize: 14,
+    textAlign: "center",
+    paddingHorizontal: 32,
+  },
+  listContent: {
+    gap: 20,
+    paddingBottom: 24,
+  },
+  section: {
+    gap: 12,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "600",
+  },
+  carouselContent: {
+    gap: 12,
+  },
+});
