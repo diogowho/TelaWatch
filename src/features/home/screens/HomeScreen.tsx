@@ -12,13 +12,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
+import { BottomTabInset } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
+import { CinemaCard } from "../components/CinemaCard";
 import { FeaturedCard } from "../components/FeaturedCard";
 import { FilterChips } from "../components/FilterChips";
 import { MediaCard } from "../components/MediaCard";
 import { SearchBar } from "../components/SearchBar";
 import { useHome } from "../hooks/use-home";
+import { useNearbyCinemas } from "../hooks/use-nearby-cinemas";
 import type { MediaFilter } from "../types";
 
 export function HomeScreen() {
@@ -29,6 +32,16 @@ export function HomeScreen() {
   const [filter, setFilter] = useState<MediaFilter>("all");
   const { featured, items, searching, searchLoading, status, error, retry } =
     useHome(query, filter);
+  const {
+    status: cinemasStatus,
+    cinemas,
+    errorReason,
+    enable,
+    retry: retryCinemas,
+  } = useNearbyCinemas();
+  const featuredItem = featured
+    ? { media: featured, cinema: cinemas.length > 0 ? cinemas[0] : null }
+    : null;
 
   return (
     <View
@@ -89,12 +102,17 @@ export function HomeScreen() {
             </View>
           ) : items.length > 0 ? (
             <FlatList
+              style={styles.scroll}
               data={items}
               keyExtractor={(item) => item.id}
               numColumns={3}
               columnWrapperStyle={styles.gridRow}
               renderItem={({ item }) => <MediaCard item={item} />}
-              contentContainerStyle={styles.listContent}
+              contentContainerStyle={[
+                styles.listContent,
+                // The native tab bar overlays content, so pad past it
+                { paddingBottom: BottomTabInset + insets.bottom + 24 },
+              ]}
             />
           ) : (
             <Text style={[styles.noResults, { color: theme.textSecondary }]}>
@@ -103,10 +121,15 @@ export function HomeScreen() {
           )
         ) : (
           <ScrollView
+            style={styles.scroll}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[
+              styles.listContent,
+              // The native tab bar overlays content, so pad past it
+              { paddingBottom: BottomTabInset + insets.bottom + 24 },
+            ]}
           >
-            {featured && <FeaturedCard item={featured} />}
+            {featuredItem && <FeaturedCard item={featuredItem} />}
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
               {t("home.popularThisWeek")}
             </Text>
@@ -118,6 +141,75 @@ export function HomeScreen() {
               renderItem={({ item }) => <MediaCard item={item} />}
               contentContainerStyle={styles.carouselContent}
             />
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              {t("home.cinemas")}
+            </Text>
+            {cinemasStatus === "prompt" && (
+              <View style={styles.cinemasPrompt}>
+                <Text
+                  style={[styles.cinemasHint, { color: theme.textSecondary }]}
+                >
+                  {t("home.locationHint")}
+                </Text>
+                <Pressable
+                  onPress={() => void enable()}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("home.enableLocation")}
+                  style={[
+                    styles.retryButton,
+                    { backgroundColor: theme.accent },
+                  ]}
+                >
+                  <Text style={styles.retryText}>
+                    {t("home.enableLocation")}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+            {cinemasStatus === "loading" && (
+              <ActivityIndicator color={theme.accent} />
+            )}
+            {cinemasStatus === "error" && (
+              <View style={styles.cinemasPrompt}>
+                <Text
+                  style={[styles.cinemasHint, { color: theme.textSecondary }]}
+                >
+                  {t(
+                    errorReason === "location"
+                      ? "home.locationError"
+                      : "home.cinemasError",
+                  )}
+                </Text>
+                <Pressable
+                  onPress={() => void retryCinemas()}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.retry")}
+                  style={[
+                    styles.retryButton,
+                    { backgroundColor: theme.accent },
+                  ]}
+                >
+                  <Text style={styles.retryText}>{t("common.retry")}</Text>
+                </Pressable>
+              </View>
+            )}
+            {cinemasStatus === "ready" &&
+              (cinemas.length > 0 ? (
+                <FlatList
+                  data={cinemas}
+                  keyExtractor={(cinema) => cinema.id}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={({ item }) => <CinemaCard cinema={item} />}
+                  contentContainerStyle={styles.carouselContent}
+                />
+              ) : (
+                <Text
+                  style={[styles.cinemasHint, { color: theme.textSecondary }]}
+                >
+                  {t("home.noCinemas")}
+                </Text>
+              ))}
           </ScrollView>
         ))}
     </View>
@@ -129,6 +221,10 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
     gap: 12,
+  },
+  // Bound the list frame to the space left by the header, so it scrolls
+  scroll: {
+    flex: 1,
   },
   header: {
     flexDirection: "row",
@@ -176,6 +272,13 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "600",
     marginTop: 12,
+  },
+  cinemasPrompt: {
+    gap: 10,
+    alignItems: "flex-start",
+  },
+  cinemasHint: {
+    fontSize: 14,
   },
   noResults: {
     fontSize: 15,

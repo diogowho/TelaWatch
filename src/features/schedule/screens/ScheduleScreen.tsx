@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation, type TranslationKey } from "@/i18n";
+import { BottomTabInset } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
 
@@ -171,8 +172,13 @@ function ScheduleContent() {
 
       {status === "ready" && !empty && (
         <ScrollView
+          style={styles.scroll}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            // The native tab bar overlays content, so pad past it
+            { paddingBottom: BottomTabInset + insets.bottom + 24 },
+          ]}
         >
           {visibleReminders.length > 0 && (
             <View style={styles.section}>
@@ -247,6 +253,10 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
     gap: 12,
+  },
+  // Bound the list frame to the space left by the header, so it scrolls
+  scroll: {
+    flex: 1,
   },
   header: {
     flexDirection: "row",

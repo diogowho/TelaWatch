@@ -10,8 +10,7 @@ import {
 } from "@/services/tmdb";
 import type { MediaItem } from "@/types/media";
 
-import { nearbyCinemas } from "../data/cinemas";
-import type { FeaturedItem, MediaFilter } from "../types";
+import type { MediaFilter } from "../types";
 import { useDebouncedValue } from "./use-debounced-value";
 
 export type HomeStatus = "loading" | "ready" | "error";
@@ -31,7 +30,8 @@ export function useHome(query: string, filter: MediaFilter) {
   const { locale } = useTranslation();
   const [status, setStatus] = useState<HomeStatus>("loading");
   const [error, setError] = useState<ApiError | null>(null);
-  const [featured, setFeatured] = useState<FeaturedItem | null>(null);
+  // Just the featured media. The screen pairs it with the nearest cinema
+  const [featured, setFeatured] = useState<MediaItem | null>(null);
   const [popular, setPopular] = useState<MediaItem[]>([]);
   // Latest search response, tagged with the query it belongs to
   const [search, setSearch] = useState<{
@@ -48,16 +48,7 @@ export function useHome(query: string, filter: MediaFilter) {
     fetchHome(locale)
       .then(({ trending, movies, tv }) => {
         if (cancelled) return;
-        // TODO: Get nearby cinemas and next session
-        setFeatured(
-          trending[0]
-            ? {
-                media: trending[0],
-                cinema: nearbyCinemas[0],
-                nextSession: "21:30",
-              }
-            : null,
-        );
+        setFeatured(trending[0] ?? null);
         setPopular([...movies, ...tv]);
         setStatus("ready");
       })
@@ -78,15 +69,7 @@ export function useHome(query: string, filter: MediaFilter) {
     setError(null);
     fetchHome(locale)
       .then(({ trending, movies, tv }) => {
-        setFeatured(
-          trending[0]
-            ? {
-                media: trending[0],
-                cinema: nearbyCinemas[0],
-                nextSession: "21:30",
-              }
-            : null,
-        );
+        setFeatured(trending[0] ?? null);
         setPopular([...movies, ...tv]);
         setStatus("ready");
       })

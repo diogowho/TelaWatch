@@ -11,7 +11,15 @@ export default {
   "home.notifications": "Notifications",
   "home.featured": "Featured",
   "home.popularThisWeek": "Popular this week",
-  "home.nextSession": "Next session {time}",
+  "home.cinemas": "Cinemas near you",
+  "home.cinemaDistance": "{distance} km",
+  "home.locationHint": "Allow location access to find cinemas near you.",
+  "home.enableLocation": "Enable location",
+  "home.noCinemas": "No cinemas found nearby",
+  "home.cinemasError":
+    "Could not load cinemas. Check your connection and try again.",
+  "home.locationError":
+    "Could not get your location. Check that location services are on and try again.",
   "home.noResults": 'No results for "{query}"',
   "home.filters.all": "All",
   "home.filters.movies": "Movies",

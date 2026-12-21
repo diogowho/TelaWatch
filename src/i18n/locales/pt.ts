@@ -11,7 +11,16 @@ export default {
   "home.notifications": "Notificações",
   "home.featured": "Destaque",
   "home.popularThisWeek": "Popular esta semana",
-  "home.nextSession": "Próxima sessão {time}",
+  "home.cinemas": "Cinemas perto de ti",
+  "home.cinemaDistance": "{distance} km",
+  "home.locationHint":
+    "Permite o acesso à localização para encontrares cinemas perto de ti.",
+  "home.enableLocation": "Ativar localização",
+  "home.noCinemas": "Sem cinemas por perto",
+  "home.cinemasError":
+    "Não foi possível carregar os cinemas. Verifica a ligação e tenta novamente.",
+  "home.locationError":
+    "Não foi possível obter a tua localização. Verifica se os serviços de localização estão ativos e tenta novamente.",
   "home.noResults": 'Sem resultados para "{query}"',
   "home.filters.all": "Todos",
   "home.filters.movies": "Filmes",

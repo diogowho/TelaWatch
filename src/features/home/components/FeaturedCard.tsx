@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
@@ -8,9 +9,19 @@ import { useTheme } from "@/hooks/use-theme";
 import type { FeaturedItem } from "../types";
 
 export function FeaturedCard({ item }: { item: FeaturedItem }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const theme = useTheme();
-  const { media, cinema, nextSession } = item;
+  const { media, cinema } = item;
+  const distance = useMemo(
+    () =>
+      cinema
+        ? new Intl.NumberFormat(locale, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          }).format(cinema.distanceKm)
+        : null,
+    [locale, cinema],
+  );
 
   return (
     <View style={styles.card}>
@@ -34,16 +45,18 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
           </Text>
         </View>
       </View>
-      <View style={styles.cinemaRow}>
-        <SymbolView
-          name={{ ios: "mappin.and.ellipse", android: "location_on" }}
-          size={16}
-          tintColor={theme.accent}
-        />
-        <Text style={[styles.cinemaText, { color: theme.textSecondary }]}>
-          {cinema.name} · {t("home.nextSession", { time: nextSession })}
-        </Text>
-      </View>
+      {cinema && distance !== null && (
+        <View style={styles.cinemaRow}>
+          <SymbolView
+            name={{ ios: "mappin.and.ellipse", android: "location_on" }}
+            size={16}
+            tintColor={theme.accent}
+          />
+          <Text style={[styles.cinemaText, { color: theme.textSecondary }]}>
+            {cinema.name} · {t("home.cinemaDistance", { distance })}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

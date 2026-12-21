@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
-import { MaxContentWidth } from "@/constants/theme";
+import { BottomTabInset, MaxContentWidth } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate, GoogleButton, useGoogleSignIn } from "@/features/auth";
 
@@ -39,7 +39,11 @@ export function ProfileScreen() {
           style={styles.scroll}
           contentContainerStyle={[
             styles.content,
-            { paddingTop: insets.top, paddingBottom: 24 },
+            // The native tab bar overlays content, so pad past it
+            {
+              paddingTop: insets.top,
+              paddingBottom: BottomTabInset + insets.bottom + 24,
+            },
           ]}
           showsVerticalScrollIndicator={false}
         >
@@ -144,7 +148,10 @@ export function ProfileScreen() {
         <Text
           style={[
             styles.attribution,
-            { color: theme.textSecondary, paddingBottom: insets.bottom + 8 },
+            {
+              color: theme.textSecondary,
+              paddingBottom: BottomTabInset + insets.bottom + 8,
+            },
           ]}
         >
           {t("profile.tmdbAttribution")}
