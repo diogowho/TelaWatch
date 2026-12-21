@@ -30,6 +30,11 @@ export default {
   "watchlist.markWatching": "Move back to watching",
   "watchlist.error":
     "Could not load your watchlist. Check your connection and try again.",
+  "watchlist.errorSave":
+    "Could not save to your watchlist. Check your connection and try again.",
+  "watchlist.errorPermission":
+    "Firestore blocked the request.",
+  "watchlist.dismissError": "Dismiss error",
   "schedule.title": "Schedule",
   "profile.title": "Profile",
   "profile.settings": "Settings",

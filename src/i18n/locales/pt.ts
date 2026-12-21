@@ -31,6 +31,11 @@ export default {
   "watchlist.markWatching": "Mover para a ver",
   "watchlist.error":
     "Não foi possível carregar a tua lista. Verifica a ligação e tenta novamente.",
+  "watchlist.errorSave":
+    "Não foi possível guardar na tua lista. Verifica a ligação e tenta novamente.",
+  "watchlist.errorPermission":
+    "O Firestore bloqueou o pedido.",
+  "watchlist.dismissError": "Dispensar erro",
   "schedule.title": "Agenda",
   "profile.title": "Perfil",
   "profile.settings": "Definições",

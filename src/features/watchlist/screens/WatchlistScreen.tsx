@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { SegmentedControl } from "@expo/ui/community/segmented-control";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SymbolView } from "expo-symbols";
 
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
@@ -40,7 +41,9 @@ function WatchlistContent() {
   const [typeFilter, setTypeFilter] = useState<WatchlistTypeFilter>("all");
   const entries = useWatchlistStore((state) => state.entries);
   const status = useWatchlistStore((state) => state.status);
-  const { setStatus, remove, retry } = useWatchlistActions();
+  const error = useWatchlistStore((state) => state.error);
+  const writeError = useWatchlistStore((state) => state.writeError);
+  const { setStatus, remove, retry, dismissError } = useWatchlistActions();
 
   const sections = useMemo(() => {
     const filtered = entries.filter(
@@ -81,6 +84,32 @@ function WatchlistContent() {
         style={styles.filter}
       />
 
+      {/* A rejected write (e.g. Firestore rules not deployed) drops the local
+          pending entry, so say so instead of failing silently */}
+      {writeError !== null && (
+        <View style={[styles.banner, { backgroundColor: theme.error }]}>
+          <Text style={styles.bannerText}>
+            {t(
+              writeError.code === "permission-denied"
+                ? "watchlist.errorPermission"
+                : "watchlist.errorSave",
+            )}
+          </Text>
+          <Pressable
+            onPress={dismissError}
+            accessibilityRole="button"
+            accessibilityLabel={t("watchlist.dismissError")}
+            hitSlop={8}
+          >
+            <SymbolView
+              name={{ ios: "xmark", android: "close" }}
+              size={16}
+              tintColor="#ffffff"
+            />
+          </Pressable>
+        </View>
+      )}
+
       {status === "loading" && (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={theme.accent} />
@@ -90,7 +119,11 @@ function WatchlistContent() {
       {status === "error" && (
         <View style={styles.center}>
           <Text style={[styles.errorText, { color: theme.text }]}>
-            {t("watchlist.error")}
+            {t(
+              error?.code === "permission-denied"
+                ? "watchlist.errorPermission"
+                : "watchlist.error",
+            )}
           </Text>
           <Pressable
             onPress={retry}
@@ -175,6 +208,19 @@ const styles = StyleSheet.create({
   },
   filter: {
     alignSelf: "stretch",
+  },
+  banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  bannerText: {
+    flex: 1,
+    color: "#ffffff",
+    fontSize: 13,
   },
   center: {
     flex: 1,
