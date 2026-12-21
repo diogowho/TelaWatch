@@ -35,6 +35,7 @@ export function HomeScreen() {
   const {
     status: cinemasStatus,
     cinemas,
+    position,
     errorReason,
     enable,
     retry: retryCinemas,
@@ -195,14 +196,17 @@ export function HomeScreen() {
             )}
             {cinemasStatus === "ready" &&
               (cinemas.length > 0 ? (
-                <FlatList
-                  data={cinemas}
-                  keyExtractor={(cinema) => cinema.id}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  renderItem={({ item }) => <CinemaCard cinema={item} />}
-                  contentContainerStyle={styles.carouselContent}
-                />
+                // Small bounded list, so plain rows instead of a nested
+                // FlatList inside the page ScrollView
+                <View style={styles.cinemasList}>
+                  {cinemas.map((cinema) => (
+                    <CinemaCard
+                      key={cinema.id}
+                      cinema={cinema}
+                      origin={position ?? undefined}
+                    />
+                  ))}
+                </View>
               ) : (
                 <Text
                   style={[styles.cinemasHint, { color: theme.textSecondary }]}
@@ -276,6 +280,9 @@ const styles = StyleSheet.create({
   cinemasPrompt: {
     gap: 10,
     alignItems: "flex-start",
+  },
+  cinemasList: {
+    gap: 8,
   },
   cinemasHint: {
     fontSize: 14,

@@ -13,6 +13,7 @@ export default {
   "home.popularThisWeek": "Popular esta semana",
   "home.cinemas": "Cinemas perto de ti",
   "home.cinemaDistance": "{distance} km",
+  "home.openDirections": "Obter direções para {name}",
   "home.locationHint":
     "Permite o acesso à localização para encontrares cinemas perto de ti.",
   "home.enableLocation": "Ativar localização",

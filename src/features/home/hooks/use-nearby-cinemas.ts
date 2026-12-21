@@ -4,6 +4,7 @@ import * as Location from "expo-location";
 import { ApiError } from "@/services/api";
 import { getNearbyCinemas, type Cinema } from "@/services/cinemas";
 import { useAppPermissions } from "@/hooks/use-app-permissions";
+import type { MapPoint } from "@/utils/maps";
 
 export type CinemasStatus = "prompt" | "loading" | "ready" | "error";
 
@@ -11,7 +12,7 @@ export type CinemasErrorReason = "location" | "fetch";
 
 type CinemasResult =
   | { kind: "prompt" }
-  | { kind: "ready"; cinemas: Cinema[] }
+  | { kind: "ready"; cinemas: Cinema[]; position: MapPoint }
   | { kind: "error"; reason: CinemasErrorReason; error: ApiError };
 
 // Permission check + device position + Overpass fetch, with no setState so it
@@ -50,7 +51,14 @@ async function loadCinemas(
       position.coords.latitude,
       position.coords.longitude,
     );
-    return { kind: "ready", cinemas };
+    return {
+      kind: "ready",
+      cinemas,
+      position: {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      },
+    };
   } catch (e: unknown) {
     return {
       kind: "error",
@@ -69,6 +77,7 @@ export function useNearbyCinemas() {
   );
   const [status, setStatus] = useState<CinemasStatus>("loading");
   const [cinemas, setCinemas] = useState<Cinema[]>([]);
+  const [position, setPosition] = useState<MapPoint | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [errorReason, setErrorReason] = useState<CinemasErrorReason | null>(
     null,
@@ -79,6 +88,7 @@ export function useNearbyCinemas() {
       setStatus("prompt");
     } else if (result.kind === "ready") {
       setCinemas(result.cinemas);
+      setPosition(result.position);
       setStatus("ready");
     } else {
       setError(result.error);
@@ -121,5 +131,5 @@ export function useNearbyCinemas() {
     applyResult(await loadCinemas(setLocationEnabled));
   }, [setLocationEnabled, applyResult]);
 
-  return { status, cinemas, error, errorReason, enable, retry };
+  return { status, cinemas, position, error, errorReason, enable, retry };
 }

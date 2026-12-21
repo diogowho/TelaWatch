@@ -1,12 +1,19 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
 import type { Cinema } from "@/services/cinemas";
+import { openDirections, type MapPoint } from "@/utils/maps";
 
-export function CinemaCard({ cinema }: { cinema: Cinema }) {
+export function CinemaCard({
+  cinema,
+  origin,
+}: {
+  cinema: Cinema;
+  origin?: MapPoint;
+}) {
   const { t, locale } = useTranslation();
   const theme = useTheme();
   const distance = useMemo(
@@ -19,7 +26,25 @@ export function CinemaCard({ cinema }: { cinema: Cinema }) {
   );
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+    <Pressable
+      onPress={() =>
+        void openDirections(
+          {
+            latitude: cinema.latitude,
+            longitude: cinema.longitude,
+            label: cinema.name,
+          },
+          origin,
+        )
+      }
+      accessibilityRole="button"
+      accessibilityLabel={t("home.openDirections", { name: cinema.name })}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: theme.backgroundElement },
+        pressed && { backgroundColor: theme.backgroundSelected },
+      ]}
+    >
       <SymbolView
         name={{ ios: "ticket.fill", android: "theaters" }}
         size={22}
@@ -33,7 +58,12 @@ export function CinemaCard({ cinema }: { cinema: Cinema }) {
           {t("home.cinemaDistance", { distance })}
         </Text>
       </View>
-    </View>
+      <SymbolView
+        name={{ ios: "arrow.up.right", android: "directions" }}
+        size={18}
+        tintColor={theme.textSecondary}
+      />
+    </Pressable>
   );
 }
 
@@ -42,7 +72,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    width: 220,
     borderRadius: 12,
     padding: 12,
   },
