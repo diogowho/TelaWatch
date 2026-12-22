@@ -77,6 +77,9 @@ export default {
     "Não foi possível guardar os teus favoritos. Verifica a ligação e tenta novamente.",
   "favorites.errorPermission": "O Firestore bloqueou o pedido.",
   "favorites.dismissError": "Dispensar erro",
+  "favorites.limitTitle": "Favoritos cheios",
+  "favorites.limitMessage":
+    "Podes guardar até {max} favoritos. Remove um para adicionar outro.",
   "profile.favorites": "Os teus favoritos",
   "profile.edit": "Editar",
   "profile.done": "Concluir",

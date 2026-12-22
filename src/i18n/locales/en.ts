@@ -75,6 +75,9 @@ export default {
     "Could not save your favorites. Check your connection and try again.",
   "favorites.errorPermission": "Firestore blocked the request.",
   "favorites.dismissError": "Dismiss error",
+  "favorites.limitTitle": "Favorites full",
+  "favorites.limitMessage":
+    "You can keep up to {max} favorites. Remove one to add another.",
   "profile.favorites": "Your favorites",
   "profile.edit": "Edit",
   "profile.done": "Done",

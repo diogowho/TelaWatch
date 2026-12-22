@@ -8,7 +8,8 @@ import {
   removeFavorite,
   subscribeFavorites,
 } from "./services/favorites-service";
-import type { FavoriteEntry } from "./types";
+import type { AddFavoriteResult, FavoriteEntry } from "./types";
+import { MAX_FAVORITES } from "./types";
 
 export type FavoritesLoadStatus = "loading" | "ready" | "error";
 
@@ -27,7 +28,7 @@ interface FavoritesStore {
   writeError: FirestoreErrorLike | null;
   boundUid: string | null;
   unsubscribe: (() => void) | null;
-  add: (media: MediaItem) => Promise<void>;
+  add: (media: MediaItem) => Promise<AddFavoriteResult>;
   remove: (mediaId: string) => Promise<void>;
   dismissError: () => void;
   /** (Re)subscribe for the given auth user, null clears the store */
@@ -93,15 +94,17 @@ export const useFavoritesStore = create<FavoritesStore>()((set, get) => {
   };
 
   // Writes report failures through writeError instead of throwing, so
-  // callers can fire-and-forget
+  // callers can fire-and-forget. Returns whether the write succeeded
   const runWrite = async (write: (uid: string) => Promise<void>) => {
     const { boundUid } = get();
-    if (!boundUid) return;
+    if (!boundUid) return false;
     try {
       await write(boundUid);
       set({ writeError: null });
+      return true;
     } catch (error) {
       set({ writeError: asError(error) });
+      return false;
     }
   };
 
@@ -113,8 +116,18 @@ export const useFavoritesStore = create<FavoritesStore>()((set, get) => {
     writeError: null,
     boundUid: null,
     unsubscribe: null,
-    add: (media) => runWrite((uid) => addFavorite(uid, media)),
-    remove: (mediaId) => runWrite((uid) => removeFavorite(uid, mediaId)),
+    // The limit is checked here, in the store, so every caller is guarded
+    // against exceeding it. Existing favorites beyond the limit are left untouched
+    add: async (media) => {
+      const { byId, entries } = get();
+      if (byId.has(media.id)) return "already-favorite";
+      if (entries.length >= MAX_FAVORITES) return "limit-reached";
+      const ok = await runWrite((uid) => addFavorite(uid, media));
+      return ok ? "added" : "failed";
+    },
+    remove: async (mediaId) => {
+      await runWrite((uid) => removeFavorite(uid, mediaId));
+    },
     dismissError: () => set({ writeError: null }),
     bindUser: (uid) => {
       const { boundUid, unsubscribe } = get();
