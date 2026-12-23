@@ -16,16 +16,20 @@ export function CastCard({ member }: { member: CastMember }) {
         },
       ]}
     >
-      {member.photoUrl ? (
+      {member.profileUrl ? (
         <Image
-          source={{ uri: member.photoUrl }}
+          source={{ uri: member.profileUrl }}
           style={styles.photo}
           contentFit="cover"
           transition={150}
         />
       ) : (
         <View
-          style={[styles.photo, { backgroundColor: theme.backgroundSelected }]}
+          style={[
+            styles.photo,
+            styles.photoFallback,
+            { backgroundColor: theme.backgroundSelected },
+          ]}
         >
           <Text style={[styles.initial, { color: theme.textSecondary }]}>
             {member.name.charAt(0)}
@@ -62,6 +66,8 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
+  },
+  photoFallback: {
     alignItems: "center",
     justifyContent: "center",
   },
