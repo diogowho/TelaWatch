@@ -1,10 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/i18n";
 
 import type { MediaItem } from "@/types/media";
 
@@ -14,12 +14,10 @@ export function ScheduleCard({
   item,
   dateLabel,
   onToggleReminder,
-  width = 120,
 }: {
   item: MediaItem;
   dateLabel?: string;
   onToggleReminder: (reminded: boolean) => void;
-  /** Cell width, computed by grids so the right number of cards fit per row */
   width?: number;
 }) {
   const { t } = useTranslation();
@@ -27,21 +25,26 @@ export function ScheduleCard({
   const router = useRouter();
   const reminder = useScheduleReminder(item.id);
   const reminded = reminder !== undefined;
-  const posterHeight = Math.round((width * 180) / 120);
+
+  const typeLabel = item.type === "movie" ? "Film" : "Series";
 
   return (
-    <View style={[styles.card, { width }]}>
-      <Pressable
-        style={[styles.posterWrap, { width, height: posterHeight }]}
-        accessibilityRole="button"
-        accessibilityLabel={item.title}
-        onPress={() => router.push(`/details/${item.id}`)}
-      >
+    <Pressable
+      style={[
+        styles.card,
+        {
+          backgroundColor: theme.backgroundElement,
+        },
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+      onPress={() => router.push(`/details/${item.id}`)}
+    >
+      <View style={styles.posterWrap}>
         {item.posterUrl ? (
-          // expo-image caches posters on disk, so repeated renders are instant
           <Image
             source={{ uri: item.posterUrl }}
-            style={[styles.poster, { width, height: posterHeight }]}
+            style={styles.poster}
             contentFit="cover"
             transition={150}
           />
@@ -50,8 +53,6 @@ export function ScheduleCard({
             style={[
               styles.poster,
               {
-                width,
-                height: posterHeight,
                 backgroundColor: item.posterColor,
               },
             ]}
@@ -59,72 +60,134 @@ export function ScheduleCard({
             <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
           </View>
         )}
-        <Pressable
-          style={styles.bell}
-          accessibilityRole="button"
-          accessibilityLabel={
-            reminded
-              ? t("schedule.removeReminder", { title: item.title })
-              : t("schedule.addReminder", { title: item.title })
-          }
-          hitSlop={8}
-          onPress={() => onToggleReminder(reminded)}
+      </View>
+
+      <View style={styles.info}>
+        <View style={styles.topRow}>
+          <Text
+            style={[styles.dateText, { color: theme.accent }]}
+            numberOfLines={1}
+          >
+            {dateLabel ?? (item.year > 0 ? String(item.year) : typeLabel)}
+          </Text>
+
+          <Pressable
+            style={styles.actionBtn}
+            accessibilityRole="button"
+            accessibilityLabel={
+              reminded
+                ? t("schedule.removeReminder", { title: item.title })
+                : t("schedule.addReminder", { title: item.title })
+            }
+            hitSlop={10}
+            onPress={() => onToggleReminder(reminded)}
+          >
+            <SymbolView
+              name={
+                reminded
+                  ? { ios: "bell.fill", android: "notifications" }
+                  : { ios: "ellipsis", android: "more_horiz" }
+              }
+              size={18}
+              tintColor={reminded ? theme.accent : theme.textSecondary}
+            />
+          </Pressable>
+        </View>
+
+        <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
+          {item.title}
+        </Text>
+
+        <Text
+          style={[styles.meta, { color: theme.textSecondary }]}
+          numberOfLines={1}
         >
+          {typeLabel}
+          {item.year > 0 ? ` · ${item.year}` : ""} · {item.rating.toFixed(1)}
+        </Text>
+
+        <View style={styles.footerRow}>
           <SymbolView
             name={
-              reminded
-                ? { ios: "bell.fill", android: "notifications" }
-                : { ios: "bell", android: "notifications_none" }
+              item.type === "movie"
+                ? { ios: "mappin.and.ellipse", android: "location_on" }
+                : { ios: "tv", android: "tv" }
             }
-            size={22}
-            tintColor={reminded ? theme.accent : "#ffffff"}
+            size={13}
+            tintColor={theme.textSecondary}
           />
-        </Pressable>
-      </Pressable>
-      <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
-        {item.title}
-      </Text>
-      <Text style={[styles.meta, { color: theme.textSecondary }]}>
-        {dateLabel ? `${dateLabel} · ` : ""}
-        {item.year > 0 ? item.year : "—"} · {item.rating.toFixed(1)}
-      </Text>
-    </View>
+          <Text
+            style={[styles.footerText, { color: theme.textSecondary }]}
+            numberOfLines={1}
+          >
+            {reminded ? "Reminder on" : "Tap card for details"}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    gap: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    borderRadius: 16,
+    gap: 12,
+    width: "100%",
   },
   posterWrap: {
+    width: 82,
+    height: 82,
     borderRadius: 12,
     overflow: "hidden",
   },
   poster: {
+    width: "100%",
+    height: "100%",
     alignItems: "center",
     justifyContent: "center",
   },
   posterInitial: {
     color: "#ffffff",
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: "700",
   },
-  bell: {
-    position: "absolute",
-    top: 6,
-    right: 6,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    alignItems: "center",
+  info: {
+    flex: 1,
+    gap: 3,
     justifyContent: "center",
   },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  dateText: {
+    fontSize: 12,
+    fontWeight: "700",
+    flex: 1,
+  },
+  actionBtn: {
+    padding: 2,
+  },
   title: {
-    fontSize: 13,
-    fontWeight: "600",
+    fontSize: 16,
+    fontWeight: "700",
   },
   meta: {
     fontSize: 12,
+  },
+  footerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 2,
+  },
+  footerText: {
+    fontSize: 12,
+    flex: 1,
   },
 });
