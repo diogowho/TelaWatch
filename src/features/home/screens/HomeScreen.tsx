@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { useRouter } from "expo-router";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -11,18 +12,17 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SymbolView } from "expo-symbols";
 
-import { useTranslation } from "@/i18n";
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useGridCellWidth, useGridColumns } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/i18n";
 
+import { SearchBar } from "@/components/search-bar";
 import { CinemaCard } from "../components/CinemaCard";
 import { FeaturedCard } from "../components/FeaturedCard";
 import { FilterChips } from "../components/FilterChips";
 import { MediaCard } from "../components/MediaCard";
-import { SearchBar } from "@/components/search-bar";
 import { useHome } from "../hooks/use-home";
 import { useNearbyCinemas } from "../hooks/use-nearby-cinemas";
 import type { MediaFilter } from "../types";
@@ -63,7 +63,7 @@ export function HomeScreen() {
           <View style={styles.topBar}>
             <Image
               style={styles.logoImage}
-              source={require("@/assets/app.icon/Assets/tele.png")}
+              source={require("@/assets/tele.png")}
               contentFit="contain"
               contentPosition="left"
             />
