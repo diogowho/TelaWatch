@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
 import type { CastMember } from "@/types/media";
@@ -8,9 +8,15 @@ export function CastCard({ member }: { member: CastMember }) {
   const theme = useTheme();
 
   return (
-    <View style={styles.card}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: theme.backgroundElement,
+        },
+      ]}
+    >
       {member.profileUrl ? (
-        // expo-image caches portraits on disk, so repeated renders are instant
         <Image
           source={{ uri: member.profileUrl }}
           style={styles.photo}
@@ -22,7 +28,7 @@ export function CastCard({ member }: { member: CastMember }) {
           style={[
             styles.photo,
             styles.photoFallback,
-            { backgroundColor: theme.backgroundElement },
+            { backgroundColor: theme.backgroundSelected },
           ]}
         >
           <Text style={[styles.initial, { color: theme.textSecondary }]}>
@@ -30,42 +36,55 @@ export function CastCard({ member }: { member: CastMember }) {
           </Text>
         </View>
       )}
-      <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
-        {member.name}
-      </Text>
-      <Text
-        style={[styles.character, { color: theme.textSecondary }]}
-        numberOfLines={1}
-      >
-        {member.character}
-      </Text>
+      <View style={styles.info}>
+        <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
+          {member.name}
+        </Text>
+        {member.character ? (
+          <Text
+            style={[styles.character, { color: theme.accent }]}
+            numberOfLines={1}
+          >
+            as {member.character}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    width: 88,
-    gap: 4,
+    width: 190,
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 10,
+    borderRadius: 14,
+    gap: 10,
   },
   photo: {
-    width: 88,
-    height: 132,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
   photoFallback: {
     alignItems: "center",
     justifyContent: "center",
   },
   initial: {
-    fontSize: 28,
+    fontSize: 18,
     fontWeight: "700",
   },
+  info: {
+    flex: 1,
+    gap: 2,
+  },
   name: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "700",
   },
   character: {
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: "500",
   },
 });

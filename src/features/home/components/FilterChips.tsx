@@ -1,8 +1,8 @@
-import { StyleSheet } from "react-native";
 import { SegmentedControl } from "@expo/ui/community/segmented-control";
+import { StyleSheet } from "react-native";
 
-import { useTranslation, type TranslationKey } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation, type TranslationKey } from "@/i18n";
 
 import type { MediaFilter } from "../types";
 
@@ -12,8 +12,6 @@ const FILTERS: { key: MediaFilter; labelKey: TranslationKey }[] = [
   { key: "tv", labelKey: "home.filters.tv" },
 ];
 
-// Native segmented control
-// (UISegmentedControl on iOS, Material segmented button on Android)
 export function FilterChips({
   active,
   onChange,

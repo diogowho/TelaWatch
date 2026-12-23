@@ -1,9 +1,9 @@
+import { SymbolView } from "expo-symbols";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 
-import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/i18n";
 import type { Cinema } from "@/services/cinemas";
 import { openDirections, type MapPoint } from "@/utils/maps";
 
@@ -41,15 +41,22 @@ export function CinemaCard({
       accessibilityLabel={t("home.openDirections", { name: cinema.name })}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: theme.backgroundElement },
-        pressed && { backgroundColor: theme.backgroundSelected },
+        {
+          backgroundColor: theme.backgroundElement,
+          borderColor: theme.backgroundSelected,
+        },
+        pressed && { opacity: 0.7 },
       ]}
     >
-      <SymbolView
-        name={{ ios: "ticket.fill", android: "theaters" }}
-        size={22}
-        tintColor={theme.accent}
-      />
+      <View
+        style={[styles.iconContainer, { backgroundColor: theme.background }]}
+      >
+        <SymbolView
+          name={{ ios: "ticket.fill", android: "theaters" }}
+          size={20}
+          tintColor={theme.accent}
+        />
+      </View>
       <View style={styles.info}>
         <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
           {cinema.name}
@@ -72,18 +79,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 22,
+    padding: 14,
+    borderWidth: 1,
+  },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
   },
   info: {
     flex: 1,
     gap: 2,
   },
   name: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 16,
+    fontWeight: "bold",
   },
   distance: {
-    fontSize: 12,
+    fontSize: 14,
   },
 });

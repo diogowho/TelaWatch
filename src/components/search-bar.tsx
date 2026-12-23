@@ -1,9 +1,9 @@
-import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
+import { SymbolView } from "expo-symbols";
+import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 
-import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/i18n";
 
 export function SearchBar({
   value,
@@ -37,7 +37,7 @@ export function SearchBar({
         <Pressable onPress={() => onChangeText("")} hitSlop={8}>
           <SymbolView
             name={{ ios: "xmark.circle.fill", android: "close" }}
-            size={16}
+            size={18}
             tintColor={theme.textSecondary}
           />
         </Pressable>
@@ -45,9 +45,6 @@ export function SearchBar({
     </>
   );
 
-  // On iOS 26+ the native search field is a Liquid Glass pill
-  // Here we replicate it with GlassView
-  // Older iOS and Android fall back to a solid platform-styled field
   if (Platform.OS === "ios" && isLiquidGlassAvailable()) {
     return (
       <GlassView
@@ -64,8 +61,8 @@ export function SearchBar({
     <View
       style={[
         styles.field,
+        Platform.OS === "ios" ? styles.iosField : styles.androidField,
         { backgroundColor: theme.backgroundElement },
-        Platform.select({ ios: styles.iosField, android: styles.androidField }),
       ]}
     >
       {field}
@@ -75,18 +72,18 @@ export function SearchBar({
 
 const styles = StyleSheet.create({
   field: {
+    width: "100%",
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
+    paddingHorizontal: 14,
     gap: 8,
-    paddingHorizontal: 12,
   },
   iosField: {
-    height: 38,
-    borderRadius: 19, // fully rounded pill
+    borderRadius: 22,
   },
   androidField: {
-    height: 48,
-    borderRadius: 24,
+    borderRadius: 12,
   },
   input: {
     flex: 1,
