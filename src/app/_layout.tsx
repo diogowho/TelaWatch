@@ -1,18 +1,46 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { I18nProvider } from "@/i18n";
+import { AuthProvider } from "@/features/auth";
+import { FavoritesSync } from "@/features/favorites";
+import { ScheduleSync } from "@/features/schedule";
+import { WatchlistSync } from "@/features/watchlist";
 
-SplashScreen.preventAutoHideAsync();
+// Make the SplashScreen fade out over 800ms instead of cutting abruptly
+SplashScreen.setOptions({ duration: 800, fade: true });
 
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <I18nProvider>
+      <AuthProvider>
+        {/* Subscribe the watchlist, favorites and schedule stores to the
+            signed-in user's Firestore collections */}
+        <WatchlistSync />
+        <FavoritesSync />
+        <ScheduleSync />
+        <ThemeProvider
+          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+        >
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen
+              name="auth/gate"
+              options={{ presentation: "formSheet" }}
+            />
+            <Stack.Screen
+              name="edit-profile"
+              options={{ presentation: "formSheet" }}
+            />
+            <Stack.Screen
+              name="notifications"
+              options={{ presentation: "pageSheet" }}
+            />
+          </Stack>
+        </ThemeProvider>
+      </AuthProvider>
+    </I18nProvider>
   );
 }

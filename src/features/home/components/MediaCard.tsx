@@ -13,7 +13,7 @@ import type { MediaItem } from "../types";
 
 export function MediaCard({
   item,
-  width = 140,
+  width = 120,
 }: {
   item: MediaItem;
   /** Cell width, computed by grids so the right number of cards fit per row */
@@ -29,16 +29,12 @@ export function MediaCard({
   const { add, remove } = useWatchlistActions();
   const favorite = useFavoriteEntry(item.id);
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
-  const posterHeight = Math.round((width * 170) / 140);
+  const posterHeight = Math.round((width * 180) / 120);
 
   return (
     <View style={[styles.card, { width }]}>
       <Pressable
-        style={({ pressed }) => [
-          styles.posterWrap,
-          { width, height: posterHeight },
-          pressed && { opacity: 0.85 },
-        ]}
+        style={[styles.posterWrap, { width, height: posterHeight }]}
         accessibilityRole="button"
         accessibilityLabel={item.title}
         onPress={() => router.push(`/details/${item.id}`)}
@@ -65,16 +61,6 @@ export function MediaCard({
             <Text style={styles.posterInitial}>{item.title.charAt(0)}</Text>
           </View>
         )}
-
-        <View style={styles.ratingBadge}>
-          <SymbolView
-            name={{ ios: "star.fill", android: "star" }}
-            size={12}
-            tintColor="#002b66"
-          />
-          <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
-        </View>
-
         {user && (
           <Pressable
             style={styles.favoriteToggle}
@@ -95,7 +81,7 @@ export function MediaCard({
                   ? { ios: "heart.fill", android: "favorite" }
                   : { ios: "heart", android: "favorite_border" }
               }
-              size={18}
+              size={22}
               tintColor={favorite ? theme.error : "#ffffff"}
             />
           </Pressable>
@@ -120,17 +106,17 @@ export function MediaCard({
                   ? { ios: "checkmark.circle.fill", android: "check_circle" }
                   : { ios: "plus.circle.fill", android: "add_circle" }
               }
-              size={22}
-              tintColor={entry ? "#0038b8" : "#ffffff"}
+              size={24}
+              tintColor={entry ? theme.accent : "#ffffff"}
             />
           </Pressable>
         )}
       </Pressable>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {item.title}
       </Text>
-      <Text style={styles.meta} numberOfLines={1}>
-        {item.year > 0 ? item.year : "—"}
+      <Text style={[styles.meta, { color: theme.textSecondary }]}>
+        {item.year > 0 ? item.year : "—"} · {item.rating.toFixed(1)}
       </Text>
     </View>
   );
@@ -138,10 +124,10 @@ export function MediaCard({
 
 const styles = StyleSheet.create({
   card: {
-    gap: 4,
+    gap: 6,
   },
   posterWrap: {
-    borderRadius: 22,
+    borderRadius: 12,
     overflow: "hidden",
   },
   poster: {
@@ -151,55 +137,35 @@ const styles = StyleSheet.create({
   posterInitial: {
     color: "#ffffff",
     fontSize: 32,
-    fontWeight: "bold",
-  },
-  ratingBadge: {
-    position: "absolute",
-    bottom: 10,
-    left: 10,
-    backgroundColor: "#FFFFFF",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    gap: 4,
-  },
-  ratingText: {
-    color: "#002b66",
-    fontSize: 12,
-    fontWeight: "bold",
+    fontWeight: "700",
   },
   watchlistToggle: {
     position: "absolute",
-    top: 8,
-    right: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "rgba(0,0,0,0.35)",
     alignItems: "center",
     justifyContent: "center",
   },
   favoriteToggle: {
     position: "absolute",
-    top: 8,
-    left: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    top: 6,
+    left: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "rgba(0,0,0,0.35)",
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
-    color: "#002b66",
-    fontSize: 14,
-    fontWeight: "bold",
-    marginTop: 4,
+    fontSize: 13,
+    fontWeight: "600",
   },
   meta: {
-    color: "#526784",
     fontSize: 12,
   },
 });

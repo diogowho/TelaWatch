@@ -1,10 +1,9 @@
 {
-  "$schema": "https://raw.githubusercontent.com/expo/expo/refs/heads/main/docs/public/static/schemas/unversioned/app-config-schema.json",
   "expo": {
     "name": "TelaWatch",
     "slug": "telawatch",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "telawatch",
     "githubUrl": "https://github.com/diogowho/TelaWatch",
@@ -12,9 +11,11 @@
     "ios": {
       "appleTeamId": "4426KQYWBU",
       "bundleIdentifier": "net.diogocastro.telawatch",
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true,
+      "icon": "./assets/app.icon"
     },
     "android": {
+      "package": "net.diogocastro.telawatch",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -33,7 +34,26 @@
           "imageWidth": 76
         }
       ],
-      "expo-image"
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "pt-PT"]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TelaWatch uses your location to show cinemas near you."
+        }
+      ],
+      "expo-notifications",
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.246542325407-vpq14m122ujudo5dd50obtn7mf390evt"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
