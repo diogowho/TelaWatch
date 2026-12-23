@@ -1,4 +1,6 @@
+import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import {
   ActivityIndicator,
   FlatList,
@@ -8,18 +10,15 @@ import {
   Text,
   View,
 } from "react-native";
-import { Image } from "expo-image";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import * as WebBrowser from "expo-web-browser";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTranslation } from "@/i18n";
 import { MaxContentWidth } from "@/constants/theme";
-import { useContentMaxWidth } from "@/hooks/use-content-max-width";
-import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/features/auth";
 import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
+import { useContentMaxWidth } from "@/hooks/use-content-max-width";
+import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/i18n";
 import type { WatchProvider } from "@/types/media";
 
 import { CastCard } from "../components/CastCard";
@@ -32,94 +31,73 @@ function formatRuntime(minutes: number | null): string | null {
   return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`;
 }
 
-function ActionButton({
+function SpecItem({
   icon,
-  active,
   label,
-  onPress,
 }: {
   icon: SymbolViewProps["name"];
-  active: boolean;
   label: string;
-  onPress: () => void;
 }) {
   const theme = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      hitSlop={8}
-      style={[
-        styles.actionButton,
-        { backgroundColor: theme.backgroundElement },
-      ]}
-    >
-      <SymbolView
-        name={icon}
-        size={24}
-        tintColor={active ? theme.accent : theme.textSecondary}
-      />
-    </Pressable>
+    <View style={styles.specItem}>
+      <SymbolView name={icon} size={20} tintColor={theme.accent} />
+      <Text style={[styles.specLabel, { color: theme.text }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
   );
 }
 
-function ProviderRow({
-  title,
-  providers,
+function ProviderCard({
+  provider,
+  subtitle,
 }: {
-  title: string;
-  providers: WatchProvider[];
+  provider: WatchProvider;
+  subtitle: string;
 }) {
   const theme = useTheme();
   return (
-    <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-        {title}
-      </Text>
-      <FlatList
-        data={providers}
-        keyExtractor={(provider) => String(provider.id)}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <View style={styles.provider}>
-            {item.logoUrl ? (
-              <Image
-                source={{ uri: item.logoUrl }}
-                style={styles.providerLogo}
-                contentFit="cover"
-                transition={150}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.providerLogo,
-                  styles.providerFallback,
-                  { backgroundColor: theme.backgroundElement },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.providerInitial,
-                    { color: theme.textSecondary },
-                  ]}
-                >
-                  {item.name.charAt(0)}
-                </Text>
-              </View>
-            )}
-            <Text
-              style={[styles.providerName, { color: theme.textSecondary }]}
-              numberOfLines={1}
-            >
-              {item.name}
-            </Text>
-          </View>
-        )}
-        contentContainerStyle={styles.carouselContent}
-      />
+    <View
+      style={[
+        styles.providerCard,
+        { backgroundColor: theme.backgroundElement },
+      ]}
+    >
+      {provider.logoUrl ? (
+        <Image
+          source={{ uri: provider.logoUrl }}
+          style={styles.providerLogo}
+          contentFit="cover"
+          transition={150}
+        />
+      ) : (
+        <View
+          style={[
+            styles.providerLogo,
+            styles.providerFallback,
+            { backgroundColor: theme.background },
+          ]}
+        >
+          <Text style={[styles.providerInitial, { color: theme.accent }]}>
+            {provider.name.charAt(0)}
+          </Text>
+        </View>
+      )}
+      <View style={styles.providerInfo}>
+        <Text
+          style={[styles.providerName, { color: theme.text }]}
+          numberOfLines={1}
+        >
+          {provider.name}
+        </Text>
+        <Text
+          style={[styles.providerSubtitle, { color: theme.textSecondary }]}
+          numberOfLines={1}
+        >
+          {subtitle}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -134,34 +112,10 @@ export function DetailsScreen() {
   const { status, error, details, retry } = useMediaDetails(id);
   const watchlistEntry = useWatchlistEntry(id);
   const favorite = useFavoriteEntry(id);
-  const {
-    add: addToWatchlist,
-    remove: removeFromWatchlist,
-    setStatus: setWatchStatus,
-  } = useWatchlistActions();
+  const { add: addToWatchlist, remove: removeFromWatchlist } =
+    useWatchlistActions();
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
-  // Only cap the text column on wide screens, the backdrop always bleeds full width
   const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
-
-  const openTrailer = () => {
-    if (!details?.trailerKey) return;
-    // In-app browser sheet (SFSafariViewController on iOS, Custom Tab on
-    // Android) instead of jumping out to the YouTube app
-    void WebBrowser.openBrowserAsync(
-      `https://www.youtube.com/watch?v=${details.trailerKey}`,
-    );
-  };
-
-  const onWatchedPress = () => {
-    if (!details) return;
-    if (watchlistEntry?.status === "watched") {
-      void setWatchStatus(id, "watching");
-    } else if (watchlistEntry) {
-      void setWatchStatus(id, "watched");
-    } else {
-      void addToWatchlist(details.media, "watched");
-    }
-  };
 
   const onWatchlistPress = () => {
     if (!details) return;
@@ -183,18 +137,46 @@ export function DetailsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: insets.top + 8,
+            borderBottomColor: theme.backgroundElement,
+          },
+        ]}
+      >
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.cancel")}
+          hitSlop={10}
+          style={styles.headerBack}
+        >
+          <SymbolView
+            name={{ ios: "chevron.left", android: "arrow_back" }}
+            size={22}
+            tintColor={theme.text}
+          />
+        </Pressable>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>
+          Title details
+        </Text>
+        <View style={styles.headerSpacer} />
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
       >
         {status === "loading" && (
-          <View style={[styles.center, { paddingTop: insets.top + 200 }]}>
+          <View style={[styles.center, { paddingTop: 180 }]}>
             <ActivityIndicator size="large" color={theme.accent} />
           </View>
         )}
 
         {status === "error" && (
-          <View style={[styles.center, { paddingTop: insets.top + 200 }]}>
+          <View style={[styles.center, { paddingTop: 180 }]}>
             <Text style={[styles.errorText, { color: theme.text }]}>
               {error?.kind === "config"
                 ? t("home.errorApiKey")
@@ -212,8 +194,17 @@ export function DetailsScreen() {
         )}
 
         {status === "ready" && details && (
-          <>
-            <View style={styles.backdrop}>
+          <View
+            style={[
+              styles.content,
+              {
+                width: "100%",
+                maxWidth: contentMaxWidth,
+                alignSelf: "center",
+              },
+            ]}
+          >
+            <View style={styles.backdropCard}>
               {details.media.backdropUrl ? (
                 <Image
                   source={{ uri: details.media.backdropUrl }}
@@ -229,197 +220,152 @@ export function DetailsScreen() {
                   ]}
                 />
               )}
-              <View style={styles.backdropOverlay}>
-                <Pressable
-                  onPress={() => router.back()}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("common.cancel")}
-                  hitSlop={8}
-                  style={styles.back}
-                >
-                  <SymbolView
-                    name={{ ios: "chevron.left", android: "arrow_back" }}
-                    size={22}
-                    tintColor="#ffffff"
-                  />
-                </Pressable>
-                <Text style={styles.title} numberOfLines={3}>
-                  {details.media.title}
-                </Text>
-                <Text style={styles.backdropMeta}>
-                  {[
-                    details.media.year > 0 ? details.media.year : null,
-                    formatRuntime(details.runtimeMinutes),
-                    details.genres.join(" · "),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Text>
-                {details.trailerKey !== null && (
-                  <Pressable
-                    onPress={openTrailer}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("details.trailer")}
-                    style={styles.trailerButton}
-                  >
-                    <SymbolView
-                      name={{ ios: "play.circle.fill", android: "play_circle" }}
-                      size={26}
-                      tintColor="#ffffff"
-                    />
-                    <Text style={styles.trailerText}>
-                      {t("details.trailer")}
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
             </View>
+
+            <View style={styles.titleRow}>
+              <Text
+                style={[styles.title, { color: theme.text }]}
+                numberOfLines={2}
+              >
+                {details.media.title}
+              </Text>
+            </View>
+
+            <Text style={[styles.metaLine, { color: theme.textSecondary }]}>
+              {[
+                details.media.year > 0 ? details.media.year : null,
+                details.genres.join(" / "),
+                formatRuntime(details.runtimeMinutes),
+                details.certification,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
+
+            <View style={styles.ratingRow}>
+              <SymbolView
+                name={{ ios: "star", android: "star_border" }}
+                size={15}
+                tintColor={theme.accent}
+              />
+              <Text style={[styles.ratingValue, { color: theme.text }]}>
+                {details.media.rating.toFixed(1)}
+              </Text>
+              <Text style={[styles.ratingMeta, { color: theme.textSecondary }]}>
+                IMDb
+                {details.director
+                  ? ` · ${
+                      details.media.type === "movie"
+                        ? t("details.directedBy", { name: details.director })
+                        : t("details.createdBy", { name: details.director })
+                    }`
+                  : ""}
+              </Text>
+            </View>
+
+            {details.overview !== "" && (
+              <Text style={[styles.overview, { color: theme.textSecondary }]}>
+                {details.overview}
+              </Text>
+            )}
 
             <View
               style={[
-                styles.body,
-                {
-                  width: "100%",
-                  maxWidth: contentMaxWidth,
-                  alignSelf: "center",
-                },
+                styles.specsBar,
+                { backgroundColor: theme.backgroundElement },
               ]}
             >
-              {user && (
-                <View style={styles.actions}>
-                  <ActionButton
-                    icon={
-                      watchlistEntry?.status === "watched"
-                        ? {
-                            ios: "checkmark.circle.fill",
-                            android: "check_circle",
-                          }
-                        : {
-                            ios: "checkmark.circle",
-                            android: "add_circle",
-                          }
-                    }
-                    active={watchlistEntry?.status === "watched"}
-                    label={
-                      watchlistEntry?.status === "watched"
-                        ? t("watchlist.markWatching")
-                        : t("watchlist.markWatched")
-                    }
-                    onPress={onWatchedPress}
-                  />
-                  <ActionButton
-                    icon={
-                      watchlistEntry
-                        ? { ios: "bookmark.fill", android: "bookmark" }
-                        : { ios: "bookmark", android: "bookmark_border" }
-                    }
-                    active={watchlistEntry !== undefined}
-                    label={
-                      watchlistEntry
-                        ? t("watchlist.remove", { title: details.media.title })
-                        : t("watchlist.add")
-                    }
-                    onPress={onWatchlistPress}
-                  />
-                  <ActionButton
-                    icon={
-                      favorite
-                        ? { ios: "heart.fill", android: "favorite" }
-                        : { ios: "heart", android: "favorite_border" }
-                    }
-                    active={favorite !== undefined}
-                    label={
-                      favorite
-                        ? t("favorites.remove", { title: details.media.title })
-                        : t("favorites.add")
-                    }
-                    onPress={onFavoritePress}
-                  />
-                </View>
-              )}
+              <SpecItem icon={{ ios: "film", android: "movie" }} label="IMAX" />
+              <SpecItem
+                icon={{ ios: "waveform", android: "graphic_eq" }}
+                label="Dolby Atmos"
+              />
+              <SpecItem
+                icon={{ ios: "captions.bubble", android: "subtitles" }}
+                label="Subtitles"
+              />
+              <SpecItem icon={{ ios: "tv", android: "tv" }} label="4K UHD" />
+            </View>
 
-              <View style={styles.metaRow}>
-                <SymbolView
-                  name={{ ios: "star.fill", android: "star" }}
-                  size={16}
-                  tintColor={theme.accent}
+            {details.cast.length > 0 && (
+              <View style={styles.section}>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  {t("details.cast")}
+                </Text>
+                <FlatList
+                  data={details.cast}
+                  keyExtractor={(member) => String(member.id)}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={({ item }) => <CastCard member={item} />}
+                  contentContainerStyle={styles.carouselContent}
                 />
-                <Text style={[styles.metaText, { color: theme.text }]}>
-                  {details.media.rating.toFixed(1)}
-                </Text>
-                <Text style={[styles.metaText, { color: theme.textSecondary }]}>
-                  ({t("details.votes", { count: details.votes })})
-                </Text>
-                {details.certification !== null && (
-                  <View
-                    style={[
-                      styles.certification,
-                      { borderColor: theme.textSecondary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.certificationText,
-                        { color: theme.textSecondary },
-                      ]}
-                    >
-                      {details.certification}
-                    </Text>
-                  </View>
-                )}
               </View>
+            )}
 
-              {details.director !== null && (
-                <Text style={[styles.director, { color: theme.textSecondary }]}>
-                  {details.media.type === "movie"
-                    ? t("details.directedBy", { name: details.director })
-                    : t("details.createdBy", { name: details.director })}
-                </Text>
-              )}
-
-              {details.overview !== "" && (
-                <Text style={[styles.overview, { color: theme.text }]}>
-                  {details.overview}
-                </Text>
-              )}
-
-              {details.cast.length > 0 && (
-                <View style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                    {t("details.cast")}
-                  </Text>
-                  <FlatList
-                    data={details.cast}
-                    keyExtractor={(member) => String(member.id)}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    renderItem={({ item }) => <CastCard member={item} />}
-                    contentContainerStyle={styles.carouselContent}
-                  />
-                </View>
-              )}
-
-              {(details.streaming.length > 0 || details.rentBuy.length > 0) && (
-                <View style={styles.section}>
+            {(details.streaming.length > 0 || details.rentBuy.length > 0) && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { color: theme.text }]}>
                     {t("details.whereToWatch")}
                   </Text>
-                  {details.streaming.length > 0 && (
-                    <ProviderRow
-                      title={t("details.streaming")}
-                      providers={details.streaming}
-                    />
-                  )}
-                  {details.rentBuy.length > 0 && (
-                    <ProviderRow
-                      title={t("details.rentBuy")}
-                      providers={details.rentBuy}
-                    />
-                  )}
                 </View>
-              )}
-            </View>
-          </>
+
+                <FlatList
+                  data={[
+                    ...details.streaming.map((p) => ({
+                      provider: p,
+                      subtitle: t("details.streaming"),
+                    })),
+                    ...details.rentBuy.map((p) => ({
+                      provider: p,
+                      subtitle: t("details.rentBuy"),
+                    })),
+                  ]}
+                  keyExtractor={(item, index) =>
+                    `${item.subtitle}-${String(item.provider.id)}-${index}`
+                  }
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={({ item }) => (
+                    <ProviderCard
+                      provider={item.provider}
+                      subtitle={item.subtitle}
+                    />
+                  )}
+                  contentContainerStyle={styles.carouselContent}
+                />
+              </View>
+            )}
+
+            {user && (
+              <View style={styles.bottomActions}>
+                <Pressable
+                  onPress={onWatchlistPress}
+                  accessibilityRole="button"
+                  style={[
+                    styles.primaryButton,
+                    { backgroundColor: theme.accent },
+                  ]}
+                >
+                  <SymbolView
+                    name={
+                      watchlistEntry
+                        ? { ios: "checkmark.circle", android: "check_circle" }
+                        : { ios: "calendar.badge.plus", android: "event" }
+                    }
+                    size={18}
+                    tintColor="#ffffff"
+                  />
+                  <Text style={styles.primaryButtonText}>
+                    {watchlistEntry
+                      ? t("watchlist.remove", { title: details.media.title })
+                      : t("watchlist.add")}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
         )}
       </ScrollView>
     </View>
@@ -429,6 +375,27 @@ export function DetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  headerBack: {
+    width: 32,
+    height: 32,
+    alignItems: "flex-start",
+    justifyContent: "center",
+  },
+  headerTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  headerSpacer: {
+    width: 32,
   },
   center: {
     flex: 1,
@@ -451,126 +418,136 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
-  backdrop: {
-    aspectRatio: 16 / 10,
-    justifyContent: "flex-end",
-  },
-  backdropOverlay: {
-    padding: 16,
-    paddingTop: 48,
-    gap: 6,
-    // dark gradient so the white text stays readable over any backdrop image
-    experimental_backgroundImage:
-      "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 100%)",
-  },
-  back: {
-    position: "absolute",
-    top: 12,
-    left: 12,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  title: {
-    color: "#ffffff",
-    fontSize: 26,
-    fontWeight: "700",
-  },
-  backdropMeta: {
-    color: "rgba(255,255,255,0.85)",
-    fontSize: 13,
-  },
-  trailerButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    alignSelf: "flex-start",
-    marginTop: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: "rgba(0,0,0,0.45)",
-  },
-  trailerText: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  body: {
+  content: {
     paddingHorizontal: 16,
     paddingTop: 16,
-    gap: 16,
+    gap: 14,
   },
-  actions: {
+  backdropCard: {
+    aspectRatio: 16 / 9.5,
+    borderRadius: 20,
+    overflow: "hidden",
+    justifyContent: "flex-end",
+    padding: 12,
+  },
+  titleRow: {
     flexDirection: "row",
-    gap: 12,
-  },
-  actionButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginTop: 4,
   },
-  metaRow: {
+  title: {
+    flex: 1,
+    fontSize: 28,
+    fontWeight: "800",
+  },
+  metaLine: {
+    fontSize: 13,
+    fontWeight: "500",
+    marginTop: -6,
+  },
+  ratingRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  metaText: {
-    fontSize: 15,
-  },
-  certification: {
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    marginLeft: 4,
-  },
-  certificationText: {
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  director: {
+  ratingValue: {
     fontSize: 14,
+    fontWeight: "700",
+  },
+  ratingMeta: {
+    fontSize: 13,
   },
   overview: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  specsBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    marginTop: 4,
+  },
+  specItem: {
+    flex: 1,
+    alignItems: "center",
+    gap: 6,
+  },
+  specLabel: {
+    fontSize: 11,
+    fontWeight: "600",
   },
   section: {
-    gap: 12,
+    gap: 10,
+    marginTop: 6,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   sectionTitle: {
     fontSize: 20,
+    fontWeight: "700",
+  },
+  sectionAction: {
+    fontSize: 13,
     fontWeight: "600",
   },
   carouselContent: {
     gap: 12,
   },
-  provider: {
-    width: 64,
-    gap: 4,
+  providerCard: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
+    minWidth: 160,
   },
   providerLogo: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 8,
   },
   providerFallback: {
     alignItems: "center",
     justifyContent: "center",
   },
   providerInitial: {
-    fontSize: 20,
+    fontSize: 15,
     fontWeight: "700",
   },
+  providerInfo: {
+    flexShrink: 1,
+  },
   providerName: {
-    fontSize: 11,
-    textAlign: "center",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  providerSubtitle: {
+    fontSize: 12,
+  },
+  bottomActions: {
+    marginTop: 8,
+    gap: 10,
+  },
+  primaryButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 50,
+    borderRadius: 14,
+  },
+  primaryButtonText: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "700",
   },
 });
