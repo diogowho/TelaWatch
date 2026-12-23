@@ -44,6 +44,16 @@ export function StatsRow({ stats }: { stats: ProfileStats }) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
+    backgroundColor: "#ECEEF1",
+    borderRadius: 40,
+    paddingVertical: 17,
+    borderWidth: 1,
+    borderColor: "#E2E8F8",
+    shadowColor: "#1E3A8A",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 3,
   },
   stat: {
     flex: 1,
@@ -51,8 +61,8 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   value: {
-    fontSize: 17,
-    fontWeight: "700",
+    fontSize: 24,
+    fontWeight: "600",
   },
   label: {
     fontSize: 12,
