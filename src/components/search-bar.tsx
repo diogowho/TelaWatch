@@ -3,7 +3,6 @@ import { SymbolView } from "expo-symbols";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 
 import { useTranslation } from "@/i18n";
-import { useTheme } from "@/hooks/use-theme";
 
 export function SearchBar({
   value,
@@ -13,21 +12,20 @@ export function SearchBar({
   onChangeText: (text: string) => void;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   const field = (
     <>
       <SymbolView
         name={{ ios: "magnifyingglass", android: "search" }}
-        size={16}
-        tintColor={theme.textSecondary}
+        size={20}
+        tintColor="#64748B"
       />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={t("home.searchPlaceholder")}
-        placeholderTextColor={theme.textSecondary}
-        style={[styles.input, { color: theme.text }]}
+        placeholderTextColor="#64748B"
+        style={styles.input}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
@@ -37,8 +35,8 @@ export function SearchBar({
         <Pressable onPress={() => onChangeText("")} hitSlop={8}>
           <SymbolView
             name={{ ios: "xmark.circle.fill", android: "close" }}
-            size={16}
-            tintColor={theme.textSecondary}
+            size={18}
+            tintColor="#64748B"
           />
         </Pressable>
       )}
@@ -52,45 +50,32 @@ export function SearchBar({
     return (
       <GlassView
         glassEffectStyle="regular"
-        tintColor={theme.backgroundElement}
-        style={[styles.field, styles.iosField]}
+        tintColor="#E8EBF2"
+        style={styles.field}
       >
         {field}
       </GlassView>
     );
   }
 
-  return (
-    <View
-      style={[
-        styles.field,
-        { backgroundColor: theme.backgroundElement },
-        Platform.select({ ios: styles.iosField, android: styles.androidField }),
-      ]}
-    >
-      {field}
-    </View>
-  );
+  return <View style={styles.field}>{field}</View>;
 }
 
 const styles = StyleSheet.create({
   field: {
+    width: "100%",
+    height: 50,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-  },
-  iosField: {
-    height: 38,
-    borderRadius: 19, // fully rounded pill
-  },
-  androidField: {
-    height: 48,
-    borderRadius: 24,
+    backgroundColor: "#E8EBF2",
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    gap: 10,
   },
   input: {
     flex: 1,
     fontSize: 16,
+    color: "#002b66",
     paddingVertical: 0,
   },
 });

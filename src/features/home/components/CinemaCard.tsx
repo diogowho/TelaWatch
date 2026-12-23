@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
-import { useTheme } from "@/hooks/use-theme";
 import type { Cinema } from "@/services/cinemas";
 import { openDirections, type MapPoint } from "@/utils/maps";
 
@@ -15,7 +14,6 @@ export function CinemaCard({
   origin?: MapPoint;
 }) {
   const { t, locale } = useTranslation();
-  const theme = useTheme();
   const distance = useMemo(
     () =>
       new Intl.NumberFormat(locale, {
@@ -39,29 +37,27 @@ export function CinemaCard({
       }
       accessibilityRole="button"
       accessibilityLabel={t("home.openDirections", { name: cinema.name })}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: theme.backgroundElement },
-        pressed && { backgroundColor: theme.backgroundSelected },
-      ]}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
     >
-      <SymbolView
-        name={{ ios: "ticket.fill", android: "theaters" }}
-        size={22}
-        tintColor={theme.accent}
-      />
+      <View style={styles.iconContainer}>
+        <SymbolView
+          name={{ ios: "ticket.fill", android: "theaters" }}
+          size={20}
+          tintColor="#0038b8"
+        />
+      </View>
       <View style={styles.info}>
-        <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={1}>
           {cinema.name}
         </Text>
-        <Text style={[styles.distance, { color: theme.textSecondary }]}>
+        <Text style={styles.distance}>
           {t("home.cinemaDistance", { distance })}
         </Text>
       </View>
       <SymbolView
         name={{ ios: "arrow.up.right", android: "directions" }}
         size={18}
-        tintColor={theme.textSecondary}
+        tintColor="#526784"
       />
     </Pressable>
   );
@@ -72,18 +68,31 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 22,
+    padding: 14,
+    backgroundColor: "#E8EBF2",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
   },
   info: {
     flex: 1,
     gap: 2,
   },
   name: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#002b66",
   },
   distance: {
-    fontSize: 12,
+    fontSize: 14,
+    color: "#526784",
   },
 });
