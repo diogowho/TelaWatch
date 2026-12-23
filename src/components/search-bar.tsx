@@ -1,7 +1,8 @@
-import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
+import { SymbolView } from "expo-symbols";
+import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 
+import { useTheme } from "@/hooks/use-theme";
 import { useTranslation } from "@/i18n";
 
 export function SearchBar({
@@ -12,20 +13,21 @@ export function SearchBar({
   onChangeText: (text: string) => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
 
   const field = (
     <>
       <SymbolView
         name={{ ios: "magnifyingglass", android: "search" }}
-        size={20}
-        tintColor="#64748B"
+        size={16}
+        tintColor={theme.textSecondary}
       />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={t("home.searchPlaceholder")}
-        placeholderTextColor="#64748B"
-        style={styles.input}
+        placeholderTextColor={theme.textSecondary}
+        style={[styles.input, { color: theme.text }]}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
@@ -36,46 +38,56 @@ export function SearchBar({
           <SymbolView
             name={{ ios: "xmark.circle.fill", android: "close" }}
             size={18}
-            tintColor="#64748B"
+            tintColor={theme.textSecondary}
           />
         </Pressable>
       )}
     </>
   );
 
-  // On iOS 26+ the native search field is a Liquid Glass pill
-  // Here we replicate it with GlassView
-  // Older iOS and Android fall back to a solid platform-styled field
   if (Platform.OS === "ios" && isLiquidGlassAvailable()) {
     return (
       <GlassView
         glassEffectStyle="regular"
-        tintColor="#E8EBF2"
-        style={styles.field}
+        tintColor={theme.backgroundElement}
+        style={[styles.field, styles.iosField]}
       >
         {field}
       </GlassView>
     );
   }
 
-  return <View style={styles.field}>{field}</View>;
+  return (
+    <View
+      style={[
+        styles.field,
+        Platform.OS === "ios" ? styles.iosField : styles.androidField,
+        { backgroundColor: theme.backgroundElement },
+      ]}
+    >
+      {field}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   field: {
     width: "100%",
-    height: 50,
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E8EBF2",
+    paddingHorizontal: 14,
+    gap: 8,
+  },
+  iosField: {
     borderRadius: 22,
-    paddingHorizontal: 16,
-    gap: 10,
+  },
+  androidField: {
+    borderRadius: 12,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    color: "#002b66",
     paddingVertical: 0,
   },
 });

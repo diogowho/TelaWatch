@@ -34,7 +34,6 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MediaFilter>("all");
-  // Search grid: more columns on wide screens (tablets, landscape)
   const columns = useGridColumns();
   const cellWidth = useGridCellWidth(columns);
   const { featured, items, searching, searchLoading, status, error, retry } =
@@ -67,7 +66,9 @@ export function HomeScreen() {
               contentFit="contain"
               contentPosition="left"
             />
-            <Text style={styles.tagline}>Find your next story.</Text>
+            <Text style={[styles.tagline, { color: theme.accent }]}>
+              Find your next story.
+            </Text>
           </View>
           <Pressable
             onPress={() => router.push("/notifications")}
@@ -76,13 +77,14 @@ export function HomeScreen() {
             hitSlop={8}
             style={({ pressed }) => [
               styles.notificationButton,
+              { borderColor: theme.backgroundElement },
               pressed && { opacity: 0.6 },
             ]}
           >
             <SymbolView
               name={{ ios: "bell", android: "notifications" }}
               size={23}
-              tintColor="#002b66"
+              tintColor={theme.text}
             />
           </Pressable>
         </View>
@@ -92,13 +94,13 @@ export function HomeScreen() {
 
         {status === "loading" && (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#0038b8" />
+            <ActivityIndicator size="large" color={theme.accent} />
           </View>
         )}
 
         {status === "error" && (
           <View style={styles.center}>
-            <Text style={styles.errorText}>
+            <Text style={[styles.errorText, { color: theme.text }]}>
               {error?.kind === "config"
                 ? t("home.errorApiKey")
                 : error?.status === 401
@@ -109,6 +111,7 @@ export function HomeScreen() {
               onPress={retry}
               style={({ pressed }) => [
                 styles.retryButton,
+                { backgroundColor: theme.accent },
                 pressed && { opacity: 0.8 },
               ]}
             >
@@ -121,7 +124,7 @@ export function HomeScreen() {
           (searching ? (
             searchLoading ? (
               <View style={styles.center}>
-                <ActivityIndicator color="#0038b8" />
+                <ActivityIndicator color={theme.accent} />
               </View>
             ) : items.length > 0 ? (
               <FlatList
@@ -139,7 +142,7 @@ export function HomeScreen() {
                 ]}
               />
             ) : (
-              <Text style={styles.noResults}>
+              <Text style={[styles.noResults, { color: theme.textSecondary }]}>
                 {t("home.noResults", { query: query.trim() })}
               </Text>
             )
@@ -153,7 +156,9 @@ export function HomeScreen() {
               ]}
             >
               <View style={styles.screenContainer}>
-                <Text style={styles.sectionTitle}>On the big screen</Text>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  On the big screen
+                </Text>
               </View>
               {cinemas.length > 0 && (
                 <View style={styles.nearYouContainer}>
@@ -164,9 +169,15 @@ export function HomeScreen() {
                         android: "location_on",
                       }}
                       size={18}
-                      tintColor="#526784"
+                      tintColor={theme.textSecondary}
                     />
-                    <Text style={styles.nearYouText} numberOfLines={1}>
+                    <Text
+                      style={[
+                        styles.nearYouText,
+                        { color: theme.textSecondary },
+                      ]}
+                      numberOfLines={1}
+                    >
                       Near you · {cinemas[0].name}
                     </Text>
                     <SymbolView
@@ -175,7 +186,7 @@ export function HomeScreen() {
                         android: "keyboard_arrow_down",
                       }}
                       size={16}
-                      tintColor="#526784"
+                      tintColor={theme.textSecondary}
                     />
                   </View>
                 </View>
@@ -184,7 +195,7 @@ export function HomeScreen() {
               {featuredItem && <FeaturedCard item={featuredItem} />}
 
               <View style={styles.screenContainer}>
-                <Text style={styles.sectionTitle}>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
                   {t("home.popularThisWeek")}
                 </Text>
               </View>
@@ -198,11 +209,15 @@ export function HomeScreen() {
               />
 
               <View style={styles.screenContainer}>
-                <Text style={styles.sectionTitle}>{t("home.cinemas")}</Text>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  {t("home.cinemas")}
+                </Text>
               </View>
               {cinemasStatus === "prompt" && (
                 <View style={styles.cinemasPrompt}>
-                  <Text style={styles.cinemasHint}>
+                  <Text
+                    style={[styles.cinemasHint, { color: theme.textSecondary }]}
+                  >
                     {t("home.locationHint")}
                   </Text>
                   <Pressable
@@ -211,6 +226,7 @@ export function HomeScreen() {
                     accessibilityLabel={t("home.enableLocation")}
                     style={({ pressed }) => [
                       styles.retryButton,
+                      { backgroundColor: theme.accent },
                       pressed && { opacity: 0.8 },
                     ]}
                   >
@@ -221,11 +237,13 @@ export function HomeScreen() {
                 </View>
               )}
               {cinemasStatus === "loading" && (
-                <ActivityIndicator color="#0038b8" />
+                <ActivityIndicator color={theme.accent} />
               )}
               {cinemasStatus === "error" && (
                 <View style={styles.cinemasPrompt}>
-                  <Text style={styles.cinemasHint}>
+                  <Text
+                    style={[styles.cinemasHint, { color: theme.textSecondary }]}
+                  >
                     {t(
                       errorReason === "location"
                         ? "home.locationError"
@@ -238,6 +256,7 @@ export function HomeScreen() {
                     accessibilityLabel={t("common.retry")}
                     style={({ pressed }) => [
                       styles.retryButton,
+                      { backgroundColor: theme.accent },
                       pressed && { opacity: 0.8 },
                     ]}
                   >
@@ -257,7 +276,11 @@ export function HomeScreen() {
                     ))}
                   </View>
                 ) : (
-                  <Text style={styles.cinemasHint}>{t("home.noCinemas")}</Text>
+                  <Text
+                    style={[styles.cinemasHint, { color: theme.textSecondary }]}
+                  >
+                    {t("home.noCinemas")}
+                  </Text>
                 ))}
             </ScrollView>
           ))}
@@ -298,7 +321,6 @@ const styles = StyleSheet.create({
     height: 28,
   },
   tagline: {
-    color: "#002b66",
     fontSize: 30,
     fontWeight: "bold",
     textAlign: "left",
@@ -308,7 +330,6 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
@@ -320,13 +341,11 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   errorText: {
-    color: "#002b66",
     fontSize: 15,
     textAlign: "center",
     paddingHorizontal: 24,
   },
   retryButton: {
-    backgroundColor: "#0038b8",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 22,
@@ -355,13 +374,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   sectionTitle: {
-    color: "#002b66",
     fontSize: 25,
-    fontWeight: "bold",
-  },
-  seeMoreButton: {
-    color: "#0038b8",
-    fontSize: 13,
     fontWeight: "bold",
   },
   nearYouContainer: {
@@ -375,7 +388,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   nearYouText: {
-    color: "#526784",
     fontSize: 13,
   },
   cinemasPrompt: {
@@ -386,11 +398,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cinemasHint: {
-    color: "#526784",
     fontSize: 13,
   },
   noResults: {
-    color: "#526784",
     fontSize: 14,
     textAlign: "center",
     marginTop: 32,

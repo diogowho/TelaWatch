@@ -1,13 +1,13 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useTranslation } from "@/i18n";
-import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/features/auth";
 import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
+import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/i18n";
 
 import type { MediaItem } from "../types";
 
@@ -16,14 +16,11 @@ export function MediaCard({
   width = 140,
 }: {
   item: MediaItem;
-  /** Cell width, computed by grids so the right number of cards fit per row */
   width?: number;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  // The watchlist and favorites are gated behind sign-in, so the toggles
-  // only show signed in
   const { user } = useAuth();
   const entry = useWatchlistEntry(item.id);
   const { add, remove } = useWatchlistActions();
@@ -44,7 +41,6 @@ export function MediaCard({
         onPress={() => router.push(`/details/${item.id}`)}
       >
         {item.posterUrl ? (
-          // expo-image caches posters on disk, so repeated renders are instant
           <Image
             source={{ uri: item.posterUrl }}
             style={[styles.poster, { width, height: posterHeight }]}
@@ -66,13 +62,17 @@ export function MediaCard({
           </View>
         )}
 
-        <View style={styles.ratingBadge}>
+        <View
+          style={[styles.ratingBadge, { backgroundColor: theme.background }]}
+        >
           <SymbolView
             name={{ ios: "star.fill", android: "star" }}
             size={12}
-            tintColor="#002b66"
+            tintColor={theme.text}
           />
-          <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
+          <Text style={[styles.ratingText, { color: theme.text }]}>
+            {item.rating.toFixed(1)}
+          </Text>
         </View>
 
         {user && (
@@ -121,15 +121,18 @@ export function MediaCard({
                   : { ios: "plus.circle.fill", android: "add_circle" }
               }
               size={22}
-              tintColor={entry ? "#0038b8" : "#ffffff"}
+              tintColor={entry ? theme.accent : "#ffffff"}
             />
           </Pressable>
         )}
       </Pressable>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {item.title}
       </Text>
-      <Text style={styles.meta} numberOfLines={1}>
+      <Text
+        style={[styles.meta, { color: theme.textSecondary }]}
+        numberOfLines={1}
+      >
         {item.year > 0 ? item.year : "—"}
       </Text>
     </View>
@@ -157,7 +160,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 10,
     left: 10,
-    backgroundColor: "#FFFFFF",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 8,
@@ -166,7 +168,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   ratingText: {
-    color: "#002b66",
     fontSize: 12,
     fontWeight: "bold",
   },
@@ -193,13 +194,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: {
-    color: "#002b66",
     fontSize: 14,
     fontWeight: "bold",
     marginTop: 4,
   },
   meta: {
-    color: "#526784",
     fontSize: 12,
   },
 });

@@ -1,15 +1,17 @@
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
-import { Image } from "expo-image";
-import { SymbolView } from "expo-symbols";
 
+import { useTheme } from "@/hooks/use-theme";
 import { useTranslation } from "@/i18n";
 
 import type { FeaturedItem } from "../types";
 
 export function FeaturedCard({ item }: { item: FeaturedItem }) {
   const { t, locale } = useTranslation();
+  const theme = useTheme();
   const router = useRouter();
   const { media, cinema } = item;
   const distance = useMemo(
@@ -43,23 +45,8 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
             transition={200}
           />
         )}
-      </Pressable>
 
-      <View style={styles.movieInfo}>
-        <View style={styles.movieTextContainer}>
-          <Text style={styles.title} numberOfLines={2}>
-            {media.title}
-          </Text>
-          <Text style={styles.meta}>
-            {media.year > 0 ? media.year : "—"}
-            {media.genre ? ` · ${media.genre}` : ""}
-            {cinema && distance !== null
-              ? ` · ${cinema.name} · ${t("home.cinemaDistance", { distance })}`
-              : ""}
-          </Text>
-        </View>
-
-        <View style={styles.ratingBadge}>
+        <View style={[styles.ratingBadge, { backgroundColor: theme.accent }]}>
           <SymbolView
             name={{ ios: "star.fill", android: "star" }}
             size={14}
@@ -67,7 +54,21 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
           />
           <Text style={styles.ratingBadgeText}>{media.rating.toFixed(1)}</Text>
         </View>
-      </View>
+
+        <View style={styles.backdropOverlay}>
+          <Text style={styles.eyebrow}>{t("home.featured")}</Text>
+          <Text style={styles.title} numberOfLines={2}>
+            {media.title}
+          </Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            {media.year > 0 ? media.year : "—"}
+            {media.genre ? ` · ${media.genre}` : ""}
+            {cinema && distance !== null
+              ? ` · ${cinema.name} · ${t("home.cinemaDistance", { distance })}`
+              : ""}
+          </Text>
+        </View>
+      </Pressable>
     </View>
   );
 }
@@ -75,45 +76,50 @@ export function FeaturedCard({ item }: { item: FeaturedItem }) {
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    gap: 10,
+    gap: 8,
   },
   backdrop: {
     width: "100%",
     height: 200,
     borderRadius: 22,
     overflow: "hidden",
-  },
-  movieInfo: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 12,
-  },
-  movieTextContainer: {
-    flex: 1,
-    gap: 2,
-  },
-  title: {
-    color: "#002b66",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  meta: {
-    color: "#526784",
-    fontSize: 13,
+    justifyContent: "flex-end",
   },
   ratingBadge: {
+    position: "absolute",
+    top: 12,
+    right: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#0038b8",
     borderRadius: 15,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   ratingBadgeText: {
     color: "#FFFFFF",
     fontSize: 13,
     fontWeight: "bold",
+  },
+  backdropOverlay: {
+    padding: 16,
+    gap: 4,
+    experimental_backgroundImage:
+      "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.75) 100%)",
+  },
+  eyebrow: {
+    color: "rgba(255,255,255,0.8)",
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "uppercase",
+  },
+  title: {
+    color: "#ffffff",
+    fontSize: 22,
+    fontWeight: "700",
+  },
+  meta: {
+    color: "rgba(255,255,255,0.85)",
+    fontSize: 13,
   },
 });

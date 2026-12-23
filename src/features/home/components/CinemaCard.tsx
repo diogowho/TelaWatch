@@ -1,7 +1,8 @@
+import { SymbolView } from "expo-symbols";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 
+import { useTheme } from "@/hooks/use-theme";
 import { useTranslation } from "@/i18n";
 import type { Cinema } from "@/services/cinemas";
 import { openDirections, type MapPoint } from "@/utils/maps";
@@ -14,6 +15,7 @@ export function CinemaCard({
   origin?: MapPoint;
 }) {
   const { t, locale } = useTranslation();
+  const theme = useTheme();
   const distance = useMemo(
     () =>
       new Intl.NumberFormat(locale, {
@@ -37,27 +39,36 @@ export function CinemaCard({
       }
       accessibilityRole="button"
       accessibilityLabel={t("home.openDirections", { name: cinema.name })}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          backgroundColor: theme.backgroundElement,
+          borderColor: theme.backgroundSelected,
+        },
+        pressed && { opacity: 0.7 },
+      ]}
     >
-      <View style={styles.iconContainer}>
+      <View
+        style={[styles.iconContainer, { backgroundColor: theme.background }]}
+      >
         <SymbolView
           name={{ ios: "ticket.fill", android: "theaters" }}
           size={20}
-          tintColor="#0038b8"
+          tintColor={theme.accent}
         />
       </View>
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
           {cinema.name}
         </Text>
-        <Text style={styles.distance}>
+        <Text style={[styles.distance, { color: theme.textSecondary }]}>
           {t("home.cinemaDistance", { distance })}
         </Text>
       </View>
       <SymbolView
         name={{ ios: "arrow.up.right", android: "directions" }}
         size={18}
-        tintColor="#526784"
+        tintColor={theme.textSecondary}
       />
     </Pressable>
   );
@@ -70,15 +81,12 @@ const styles = StyleSheet.create({
     gap: 12,
     borderRadius: 22,
     padding: 14,
-    backgroundColor: "#E8EBF2",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
   iconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -89,10 +97,8 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#002b66",
   },
   distance: {
     fontSize: 14,
-    color: "#526784",
   },
 });
