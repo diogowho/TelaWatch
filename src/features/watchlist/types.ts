@@ -17,3 +17,10 @@ export interface WatchlistEntry {
 }
 
 export type WatchlistTypeFilter = "all" | "movie" | "tv";
+
+export type WatchlistCard = {
+  entry: WatchlistEntry;
+  onSetStatus: (mediaId: string, status: WatchStatus) => void;
+  onRemove: (mediaId: string) => void;
+  width?: number | `${number}%`;
+};
