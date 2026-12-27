@@ -120,6 +120,7 @@ npm run format     # prettier
 - [x] Watchlist tracking (watched / currently watching, synced with Cloud Firestore)
 - [x] Favorites (stored in Cloud Firestore, shown on Profile)
 - [x] Schedule (upcoming movies & on-the-air TV from TMDB, reminders in Firestore)
+    - [x] Local notifications
 - [x] Cinemas near you (device location + OpenStreetMap Overpass)
 - [x] Details screen for movies & TV shows (backdrop, trailer, meta, cast, watch providers)
 - [x] Settings (theme override, language, notifications)
