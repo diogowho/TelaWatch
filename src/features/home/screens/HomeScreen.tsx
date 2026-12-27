@@ -33,7 +33,7 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MediaFilter>("all");
-  // Search grid: more columns on wide screens (tablets, landscape)
+  // Search grid: more columns on wide screens (tablets, landscape) 👌
   const columns = useGridColumns();
   const cellWidth = useGridCellWidth(columns);
   const { featured, items, searching, searchLoading, status, error, retry } =
