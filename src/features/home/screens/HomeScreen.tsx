@@ -19,11 +19,13 @@ import { useTheme } from "@/hooks/use-theme";
 
 import { CinemaCard } from "../components/CinemaCard";
 import { FeaturedCard } from "../components/FeaturedCard";
+import { SixSevenOverlay } from "../components/SixSevenOverlay";
 import { FilterChips } from "../components/FilterChips";
 import { MediaCard } from "../components/MediaCard";
 import { SearchBar } from "@/components/search-bar";
 import { useHome } from "../hooks/use-home";
 import { useNearbyCinemas } from "../hooks/use-nearby-cinemas";
+import { useShake67 } from "../hooks/use-shake-67";
 import type { MediaFilter } from "../types";
 
 export function HomeScreen() {
@@ -46,6 +48,7 @@ export function HomeScreen() {
     enable,
     retry: retryCinemas,
   } = useNearbyCinemas();
+  const { show67, showNow } = useShake67();
   const featuredItem = featured
     ? { media: featured, cinema: cinemas.length > 0 ? cinemas[0] : null }
     : null;
@@ -58,9 +61,14 @@ export function HomeScreen() {
       ]}
     >
       <View style={styles.header}>
-        <Text style={[styles.appName, { color: theme.text }]}>
-          {t("app.name")}
-        </Text>
+        <Pressable
+          onLongPress={__DEV__ ? showNow : undefined}
+          delayLongPress={400}
+        >
+          <Text style={[styles.appName, { color: theme.text }]}>
+            {t("app.name")}
+          </Text>
+        </Pressable>
         <Pressable
           onPress={() => router.push("/notifications")}
           accessibilityRole="button"
@@ -225,6 +233,8 @@ export function HomeScreen() {
               ))}
           </ScrollView>
         ))}
+
+      {show67 && <SixSevenOverlay />}
     </View>
   );
 }
