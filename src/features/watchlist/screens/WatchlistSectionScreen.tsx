@@ -13,7 +13,6 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
-import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { SearchBar } from "@/components/search-bar";
 import { AuthGate } from "@/features/auth";

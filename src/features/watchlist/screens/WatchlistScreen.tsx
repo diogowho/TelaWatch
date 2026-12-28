@@ -14,11 +14,9 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
-import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
 
-import { SeeAllCard } from "../components/SeeAllCard";
 import { WatchlistCard } from "../components/WatchlistCard";
 import { useWatchlistActions } from "../hooks/use-watchlist";
 import { useWatchlistStore } from "../store";
@@ -42,7 +40,6 @@ function WatchlistContent() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const cellWidth = useGridCellWidth(3);
   const [typeFilter, setTypeFilter] = useState<WatchlistTypeFilter>("all");
   const entries = useWatchlistStore((state) => state.entries);
   const status = useWatchlistStore((state) => state.status);
@@ -168,7 +165,7 @@ function WatchlistContent() {
                     {t(section.labelKey)}
                   </Text>
                   {/* Up to 5 cards, plus "see all" when the section is full */}
-                  <View style={styles.grid}>
+                  <View style={styles.cards}>
                     {section.items.slice(0, 5).map((entry) => (
                       <WatchlistCard
                         key={entry.media.id}
@@ -197,7 +194,7 @@ function WatchlistContent() {
                           { color: theme.accent },
                         ]}
                       >
-                        See all ({section.items.length})
+                         {t("watchlist.seeAll", {count: section.items.length })}
                       </Text>
                       <SymbolView
                         name={{

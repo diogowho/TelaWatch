@@ -7,14 +7,14 @@ import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
 import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 
-import type { WatchStatus, WatchlistEntry, WatchlistCard } from "../types";
+import type {WatchlistCardProps } from "../types";
 
 export function WatchlistCard({
   entry,
   onSetStatus,
   onRemove,
   width = "100%",
-}: WatchlistCard) {
+}: WatchlistCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
@@ -39,7 +39,18 @@ export function WatchlistCard({
               contentFit="cover"
               transition={150}
             />
-          ) : null }
+          ) :  (
+              <View
+                  style={[
+                     styles.poster,
+                     {
+                      backgroundColor: media.posterColor,
+                     },
+                  ]}
+              >
+                  <Text style={styles.posterInitial}>{media.title.charAt(0)}</Text>
+                </View>
+              )}
         </Pressable>
 
       <View style={styles.content}>
@@ -85,7 +96,7 @@ export function WatchlistCard({
                   : { ios: "heart", android: "favorite_border" }
               }
               size={22}
-              tintColor={favorite ? theme.error : "#ffffff"}
+              tintColor={favorite ? theme.error :  theme.textSecondary}
             />
           </Pressable>
 
@@ -113,7 +124,7 @@ export function WatchlistCard({
             />
           </Pressable>
           <Pressable
-            style={styles.action}
+            style={styles.actionButton}
             accessibilityRole="button"
             accessibilityLabel={t("watchlist.remove", { title: media.title })}
             hitSlop={6}
@@ -149,6 +160,11 @@ const styles = StyleSheet.create({
   poster: {
     width: "100%",
     height: "100%",
+  },
+  posterInitial: {
+    color: "#ffffff",
+    fontSize: 32,
+    fontWeight: "700",
   },
   content: {
     flex: 1,
