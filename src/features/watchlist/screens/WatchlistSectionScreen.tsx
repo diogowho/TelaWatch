@@ -106,7 +106,7 @@ function WatchlistSectionContent() {
           )}
           contentContainerStyle={[
             styles.list,
-            {paddingBottom:BottomTabInset + insets.bottom + 24,},
+            { paddingBottom: BottomTabInset + insets.bottom + 24 },
           ]}
           showsVerticalScrollIndicator={false}
         />
