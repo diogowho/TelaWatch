@@ -189,12 +189,9 @@ function WatchlistContent() {
                       }
                     >
                       <Text
-                        style={[
-                          styles.seeAllText,
-                          { color: theme.accent },
-                        ]}
+                        style={[styles.seeAllText, { color: theme.accent }]}
                       >
-                         {t("watchlist.seeAll", {count: section.items.length })}
+                        {t("watchlist.seeAll", { count: section.items.length })}
                       </Text>
                       <SymbolView
                         name={{

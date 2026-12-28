@@ -7,7 +7,7 @@ import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
 import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 
-import type {WatchlistCardProps } from "../types";
+import type { WatchlistCardProps } from "../types";
 
 export function WatchlistCard({
   entry,
@@ -24,50 +24,46 @@ export function WatchlistCard({
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
 
   return (
-    <View style={[styles.card,{width,backgroundColor: theme.background}]}>
-        <Pressable
-          style={styles.posterWrap}
-          accessibilityRole="button"
-          accessibilityLabel={media.title}
-          onPress={() => router.push(`/details/${media.id}`)}
-        >
-          {media.posterUrl ? (
-            // expo-image caches posters on disk, so repeated renders are instant
-            <Image
-              source={{ uri: media.posterUrl }}
-              style={styles.poster}
-              contentFit="cover"
-              transition={150}
-            />
-          ) :  (
-              <View
-                  style={[
-                     styles.poster,
-                     {
-                      backgroundColor: media.posterColor,
-                     },
-                  ]}
-              >
-                  <Text style={styles.posterInitial}>{media.title.charAt(0)}</Text>
-                </View>
-              )}
-        </Pressable>
+    <View style={[styles.card, { width, backgroundColor: theme.background }]}>
+      <Pressable
+        style={styles.posterWrap}
+        accessibilityRole="button"
+        accessibilityLabel={media.title}
+        onPress={() => router.push(`/details/${media.id}`)}
+      >
+        {media.posterUrl ? (
+          // expo-image caches posters on disk, so repeated renders are instant
+          <Image
+            source={{ uri: media.posterUrl }}
+            style={styles.poster}
+            contentFit="cover"
+            transition={150}
+          />
+        ) : (
+          <View
+            style={[
+              styles.poster,
+              {
+                backgroundColor: media.posterColor,
+              },
+            ]}
+          >
+            <Text style={styles.posterInitial}>{media.title.charAt(0)}</Text>
+          </View>
+        )}
+      </Pressable>
 
       <View style={styles.content}>
         <Pressable
           style={styles.info}
           onPress={() => router.push(`/details/${media.id}`)}
         >
-          <Text
-            style={[styles.title, { color: theme.text }]}
-            numberOfLines={2}
-          >
+          <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
             {media.title}
           </Text>
 
           <Text style={[styles.meta, { color: theme.textSecondary }]}>
-            {media.year > 0 ? media.year : "—"} ·{" "}
-            {media.rating.toFixed(1)}
+            {media.year > 0 ? media.year : "—"} · {media.rating.toFixed(1)}
           </Text>
 
           <Text style={[styles.status, { color: theme.textSecondary }]}>
@@ -96,7 +92,7 @@ export function WatchlistCard({
                   : { ios: "heart", android: "favorite_border" }
               }
               size={22}
-              tintColor={favorite ? theme.error :  theme.textSecondary}
+              tintColor={favorite ? theme.error : theme.textSecondary}
             />
           </Pressable>
 
