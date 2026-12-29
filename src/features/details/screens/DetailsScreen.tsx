@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import { SymbolView } from "expo-symbols";
 import {
   ActivityIndicator,
   FlatList,
@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MaxContentWidth } from "@/constants/theme";
 import { useAuth } from "@/features/auth";
-import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
 import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
@@ -29,24 +28,6 @@ function formatRuntime(minutes: number | null): string | null {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`;
-}
-
-function SpecItem({
-  icon,
-  label,
-}: {
-  icon: SymbolViewProps["name"];
-  label: string;
-}) {
-  const theme = useTheme();
-  return (
-    <View style={styles.specItem}>
-      <SymbolView name={icon} size={20} tintColor={theme.accent} />
-      <Text style={[styles.specLabel, { color: theme.text }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
-  );
 }
 
 function ProviderCard({
@@ -111,10 +92,8 @@ export function DetailsScreen() {
   const { user } = useAuth();
   const { status, error, details, retry } = useMediaDetails(id);
   const watchlistEntry = useWatchlistEntry(id);
-  const favorite = useFavoriteEntry(id);
   const { add: addToWatchlist, remove: removeFromWatchlist } =
     useWatchlistActions();
-  const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
   const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
 
   const onWatchlistPress = () => {
@@ -123,15 +102,6 @@ export function DetailsScreen() {
       void removeFromWatchlist(id);
     } else {
       void addToWatchlist(details.media, "watching");
-    }
-  };
-
-  const onFavoritePress = () => {
-    if (!details) return;
-    if (favorite) {
-      void removeFavorite(id);
-    } else {
-      void addFavorite(details.media);
     }
   };
 
@@ -160,7 +130,7 @@ export function DetailsScreen() {
           />
         </Pressable>
         <Text style={[styles.headerTitle, { color: theme.text }]}>
-          Title details
+          {t("details.titleDetails")}
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -252,7 +222,7 @@ export function DetailsScreen() {
                 {details.media.rating.toFixed(1)}
               </Text>
               <Text style={[styles.ratingMeta, { color: theme.textSecondary }]}>
-                IMDb
+                TMDB
                 {details.director
                   ? ` · ${
                       details.media.type === "movie"
@@ -268,24 +238,6 @@ export function DetailsScreen() {
                 {details.overview}
               </Text>
             )}
-
-            <View
-              style={[
-                styles.specsBar,
-                { backgroundColor: theme.backgroundElement },
-              ]}
-            >
-              <SpecItem icon={{ ios: "film", android: "movie" }} label="IMAX" />
-              <SpecItem
-                icon={{ ios: "waveform", android: "graphic_eq" }}
-                label="Dolby Atmos"
-              />
-              <SpecItem
-                icon={{ ios: "captions.bubble", android: "subtitles" }}
-                label="Subtitles"
-              />
-              <SpecItem icon={{ ios: "tv", android: "tv" }} label="4K UHD" />
-            </View>
 
             {details.cast.length > 0 && (
               <View style={styles.section}>
@@ -462,24 +414,6 @@ const styles = StyleSheet.create({
   overview: {
     fontSize: 14,
     lineHeight: 20,
-  },
-  specsBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    marginTop: 4,
-  },
-  specItem: {
-    flex: 1,
-    alignItems: "center",
-    gap: 6,
-  },
-  specLabel: {
-    fontSize: 11,
-    fontWeight: "600",
   },
   section: {
     gap: 10,
