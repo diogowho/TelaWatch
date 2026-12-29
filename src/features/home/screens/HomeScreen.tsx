@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -26,6 +25,10 @@ import { MediaCard } from "../components/MediaCard";
 import { useHome } from "../hooks/use-home";
 import { useNearbyCinemas } from "../hooks/use-nearby-cinemas";
 import type { MediaFilter } from "../types";
+
+function CinemaSeparator() {
+  return <View style={styles.cinemaSeparator} />;
+}
 
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -50,6 +53,115 @@ export function HomeScreen() {
     ? { media: featured, cinema: cinemas.length > 0 ? cinemas[0] : null }
     : null;
 
+  const homeHeader = (
+    <View style={styles.homeHeader}>
+      <View style={styles.screenContainer}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          {t("home.onTheBigScreen")}
+        </Text>
+      </View>
+      {cinemas.length > 0 && (
+        <View style={styles.nearYouContainer}>
+          <View style={styles.nearYouButton}>
+            <SymbolView
+              name={{
+                ios: "mappin.and.ellipse",
+                android: "location_on",
+              }}
+              size={18}
+              tintColor={theme.textSecondary}
+            />
+            <Text
+              style={[styles.nearYouText, { color: theme.textSecondary }]}
+              numberOfLines={1}
+            >
+              {t("home.nearYou")} · {cinemas[0].name}
+            </Text>
+            <SymbolView
+              name={{
+                ios: "chevron.down",
+                android: "keyboard_arrow_down",
+              }}
+              size={16}
+              tintColor={theme.textSecondary}
+            />
+          </View>
+        </View>
+      )}
+
+      {featuredItem && <FeaturedCard item={featuredItem} />}
+
+      <View style={styles.screenContainer}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          {t("home.popularThisWeek")}
+        </Text>
+      </View>
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        renderItem={({ item }) => <MediaCard item={item} />}
+        contentContainerStyle={styles.carouselContent}
+      />
+
+      <View style={styles.screenContainer}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          {t("home.cinemas")}
+        </Text>
+      </View>
+    </View>
+  );
+
+  const cinemasEmptyState =
+    cinemasStatus === "prompt" ? (
+      <View style={styles.cinemasPrompt}>
+        <Text style={[styles.cinemasHint, { color: theme.textSecondary }]}>
+          {t("home.locationHint")}
+        </Text>
+        <Pressable
+          onPress={() => void enable()}
+          accessibilityRole="button"
+          accessibilityLabel={t("home.enableLocation")}
+          style={({ pressed }) => [
+            styles.retryButton,
+            { backgroundColor: theme.accent },
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <Text style={styles.retryText}>{t("home.enableLocation")}</Text>
+        </Pressable>
+      </View>
+    ) : cinemasStatus === "loading" ? (
+      <ActivityIndicator color={theme.accent} />
+    ) : cinemasStatus === "error" ? (
+      <View style={styles.cinemasPrompt}>
+        <Text style={[styles.cinemasHint, { color: theme.textSecondary }]}>
+          {t(
+            errorReason === "location"
+              ? "home.locationError"
+              : "home.cinemasError",
+          )}
+        </Text>
+        <Pressable
+          onPress={() => void retryCinemas()}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.retry")}
+          style={({ pressed }) => [
+            styles.retryButton,
+            { backgroundColor: theme.accent },
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <Text style={styles.retryText}>{t("common.retry")}</Text>
+        </Pressable>
+      </View>
+    ) : cinemasStatus === "ready" && cinemas.length === 0 ? (
+      <Text style={[styles.cinemasHint, { color: theme.textSecondary }]}>
+        {t("home.noCinemas")}
+      </Text>
+    ) : undefined;
+
   return (
     <View
       style={[
@@ -67,7 +179,7 @@ export function HomeScreen() {
               contentPosition="left"
             />
             <Text style={[styles.tagline, { color: theme.accent }]}>
-              Find your next story.
+              {t("home.tagline")}
             </Text>
           </View>
           <Pressable
@@ -128,6 +240,7 @@ export function HomeScreen() {
               </View>
             ) : items.length > 0 ? (
               <FlatList
+                key={`search-grid-${columns}`}
                 style={styles.scroll}
                 data={items}
                 keyExtractor={(item) => item.id}
@@ -147,142 +260,23 @@ export function HomeScreen() {
               </Text>
             )
           ) : (
-            <ScrollView
+            <FlatList
+              key="home-cinemas-list"
               style={styles.scroll}
+              data={cinemasStatus === "ready" ? cinemas : []}
+              keyExtractor={(cinema) => String(cinema.id)}
+              renderItem={({ item }) => (
+                <CinemaCard cinema={item} origin={position ?? undefined} />
+              )}
+              ItemSeparatorComponent={CinemaSeparator}
+              ListHeaderComponent={homeHeader}
+              ListEmptyComponent={cinemasEmptyState}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={[
-                styles.listContent,
+                styles.homeListContent,
                 { paddingBottom: BottomTabInset + insets.bottom + 24 },
               ]}
-            >
-              <View style={styles.screenContainer}>
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  On the big screen
-                </Text>
-              </View>
-              {cinemas.length > 0 && (
-                <View style={styles.nearYouContainer}>
-                  <View style={styles.nearYouButton}>
-                    <SymbolView
-                      name={{
-                        ios: "mappin.and.ellipse",
-                        android: "location_on",
-                      }}
-                      size={18}
-                      tintColor={theme.textSecondary}
-                    />
-                    <Text
-                      style={[
-                        styles.nearYouText,
-                        { color: theme.textSecondary },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      Near you · {cinemas[0].name}
-                    </Text>
-                    <SymbolView
-                      name={{
-                        ios: "chevron.down",
-                        android: "keyboard_arrow_down",
-                      }}
-                      size={16}
-                      tintColor={theme.textSecondary}
-                    />
-                  </View>
-                </View>
-              )}
-
-              {featuredItem && <FeaturedCard item={featuredItem} />}
-
-              <View style={styles.screenContainer}>
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  {t("home.popularThisWeek")}
-                </Text>
-              </View>
-              <FlatList
-                data={items}
-                keyExtractor={(item) => item.id}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                renderItem={({ item }) => <MediaCard item={item} />}
-                contentContainerStyle={styles.carouselContent}
-              />
-
-              <View style={styles.screenContainer}>
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  {t("home.cinemas")}
-                </Text>
-              </View>
-              {cinemasStatus === "prompt" && (
-                <View style={styles.cinemasPrompt}>
-                  <Text
-                    style={[styles.cinemasHint, { color: theme.textSecondary }]}
-                  >
-                    {t("home.locationHint")}
-                  </Text>
-                  <Pressable
-                    onPress={() => void enable()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("home.enableLocation")}
-                    style={({ pressed }) => [
-                      styles.retryButton,
-                      { backgroundColor: theme.accent },
-                      pressed && { opacity: 0.8 },
-                    ]}
-                  >
-                    <Text style={styles.retryText}>
-                      {t("home.enableLocation")}
-                    </Text>
-                  </Pressable>
-                </View>
-              )}
-              {cinemasStatus === "loading" && (
-                <ActivityIndicator color={theme.accent} />
-              )}
-              {cinemasStatus === "error" && (
-                <View style={styles.cinemasPrompt}>
-                  <Text
-                    style={[styles.cinemasHint, { color: theme.textSecondary }]}
-                  >
-                    {t(
-                      errorReason === "location"
-                        ? "home.locationError"
-                        : "home.cinemasError",
-                    )}
-                  </Text>
-                  <Pressable
-                    onPress={() => void retryCinemas()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("common.retry")}
-                    style={({ pressed }) => [
-                      styles.retryButton,
-                      { backgroundColor: theme.accent },
-                      pressed && { opacity: 0.8 },
-                    ]}
-                  >
-                    <Text style={styles.retryText}>{t("common.retry")}</Text>
-                  </Pressable>
-                </View>
-              )}
-              {cinemasStatus === "ready" &&
-                (cinemas.length > 0 ? (
-                  <View style={styles.cinemasList}>
-                    {cinemas.map((cinema) => (
-                      <CinemaCard
-                        key={cinema.id}
-                        cinema={cinema}
-                        origin={position ?? undefined}
-                      />
-                    ))}
-                  </View>
-                ) : (
-                  <Text
-                    style={[styles.cinemasHint, { color: theme.textSecondary }]}
-                  >
-                    {t("home.noCinemas")}
-                  </Text>
-                ))}
-            </ScrollView>
+            />
           ))}
       </View>
     </View>
@@ -359,6 +353,13 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingBottom: BottomTabInset + Spacing.three,
   },
+  homeListContent: {
+    paddingBottom: BottomTabInset + Spacing.three,
+  },
+  homeHeader: {
+    gap: Spacing.three,
+    marginBottom: Spacing.three,
+  },
   carouselContent: {
     gap: 12,
   },
@@ -394,8 +395,8 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: "flex-start",
   },
-  cinemasList: {
-    gap: 8,
+  cinemaSeparator: {
+    height: 8,
   },
   cinemasHint: {
     fontSize: 13,
