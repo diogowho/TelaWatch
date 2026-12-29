@@ -91,34 +91,6 @@ export function HomeScreen() {
           {t("home.onTheBigScreen")}
         </Text>
       </View>
-      {cinemas.length > 0 && (
-        <View style={styles.nearYouContainer}>
-          <View style={styles.nearYouButton}>
-            <SymbolView
-              name={{
-                ios: "mappin.and.ellipse",
-                android: "location_on",
-              }}
-              size={18}
-              tintColor={theme.textSecondary}
-            />
-            <Text
-              style={[styles.nearYouText, { color: theme.textSecondary }]}
-              numberOfLines={1}
-            >
-              {t("home.nearYou")} · {cinemas[0].name}
-            </Text>
-            <SymbolView
-              name={{
-                ios: "chevron.down",
-                android: "keyboard_arrow_down",
-              }}
-              size={16}
-              tintColor={theme.textSecondary}
-            />
-          </View>
-        </View>
-      )}
 
       {featuredItem && <FeaturedCard item={featuredItem} />}
 
@@ -420,19 +392,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 25,
     fontWeight: "bold",
-  },
-  nearYouContainer: {
-    width: "100%",
-    alignItems: "flex-start",
-    marginTop: -4,
-  },
-  nearYouButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  nearYouText: {
-    fontSize: 13,
   },
   cinemasPrompt: {
     gap: 10,

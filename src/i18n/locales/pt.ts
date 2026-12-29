@@ -16,7 +16,6 @@ export default {
   "home.featured": "Destaque",
   "home.tagline": "Encontra a tua próxima história.",
   "home.onTheBigScreen": "No grande ecrã",
-  "home.nearYou": "Perto de ti",
   "home.popularThisWeek": "Popular esta semana",
   "home.cinemas": "Cinemas perto de ti",
   "home.cinemaDistance": "{distance} km",
