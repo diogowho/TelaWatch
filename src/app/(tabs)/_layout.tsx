@@ -11,6 +11,7 @@ export default function TabsLayout() {
     <NativeTabs
       backgroundColor={theme.background}
       iconColor={{ default: theme.textSecondary, selected: theme.accent }}
+      labelVisibilityMode="labeled"
       labelStyle={{
         default: { color: theme.textSecondary },
         selected: { color: theme.accent },

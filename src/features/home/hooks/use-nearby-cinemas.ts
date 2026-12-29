@@ -19,6 +19,7 @@ type CinemasResult =
 // can run from effects and event handlers alike
 async function loadCinemas(
   setLocationEnabled: (enabled: boolean) => void,
+  forceRefresh = false,
 ): Promise<CinemasResult> {
   const current = await Location.getForegroundPermissionsAsync();
   const granted = current.status === "granted";
@@ -50,6 +51,7 @@ async function loadCinemas(
     const cinemas = await getNearbyCinemas(
       position.coords.latitude,
       position.coords.longitude,
+      forceRefresh,
     );
     return {
       kind: "ready",
@@ -114,6 +116,12 @@ export function useNearbyCinemas() {
     loadCinemas(setLocationEnabled).then(applyResult);
   }, [setLocationEnabled, applyResult]);
 
+  // Refreshing reloads past the cache
+  const refresh = useCallback(async () => {
+    const result = await loadCinemas(setLocationEnabled, true);
+    if (result.kind !== "error") applyResult(result);
+  }, [setLocationEnabled, applyResult]);
+
   // Shown when the user taps "enable location": asks the system, then loads
   const enable = useCallback(async () => {
     const current = await Location.getForegroundPermissionsAsync();
@@ -131,5 +139,14 @@ export function useNearbyCinemas() {
     applyResult(await loadCinemas(setLocationEnabled));
   }, [setLocationEnabled, applyResult]);
 
-  return { status, cinemas, position, error, errorReason, enable, retry };
+  return {
+    status,
+    cinemas,
+    position,
+    error,
+    errorReason,
+    enable,
+    retry,
+    refresh,
+  };
 }

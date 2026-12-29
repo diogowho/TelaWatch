@@ -57,6 +57,7 @@ function toCinema(
 export async function getNearbyCinemas(
   latitude: number,
   longitude: number,
+  forceRefresh = false,
 ): Promise<Cinema[]> {
   const cacheKey = `overpass:cinemas:${latitude.toFixed(3)},${longitude.toFixed(3)}`;
   // Overpass answers 406 to requests without a User-Agent
@@ -75,6 +76,7 @@ export async function getNearbyCinemas(
         overpassResponseSchema,
         TTL,
         init,
+        { forceRefresh },
       );
       return data.elements
         .map((element) => toCinema(element, { latitude, longitude }))

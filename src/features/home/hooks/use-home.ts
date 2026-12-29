@@ -16,11 +16,11 @@ import { useDebouncedValue } from "./use-debounced-value";
 export type HomeStatus = "loading" | "ready" | "error";
 
 // Effects can call this and only update state in the promise callbacks
-async function fetchHome(locale: Locale) {
+async function fetchHome(locale: Locale, forceRefresh = false) {
   const [trending, movies, tv] = await Promise.all([
-    getTrendingMovies(locale),
-    getPopularMovies(locale),
-    getPopularTv(locale),
+    getTrendingMovies(locale, forceRefresh),
+    getPopularMovies(locale, forceRefresh),
+    getPopularTv(locale, forceRefresh),
   ]);
   return { trending, movies, tv };
 }
@@ -83,6 +83,22 @@ export function useHome(query: string, filter: MediaFilter) {
       });
   }, [locale]);
 
+  // Refreshing fetches fresh data past the cache
+  const refresh = useCallback(async () => {
+    try {
+      const { trending, movies, tv } = await fetchHome(locale, true);
+      setTrending(trending);
+      setPopularTv(tv);
+      setPopular([...movies, ...tv]);
+      if (searching) {
+        const items = await searchMulti(locale, trimmedQuery, true);
+        setSearch({ query: trimmedQuery, items });
+      }
+    } catch {
+      // Keep showing the old content when the refresh fails
+    }
+  }, [locale, searching, trimmedQuery]);
+
   useEffect(() => {
     if (!searching) return;
     let cancelled = false;
@@ -117,5 +133,14 @@ export function useHome(query: string, filter: MediaFilter) {
   // Loading while the response for the current query has not arrived yet
   const searchLoading = searching && search?.query !== trimmedQuery;
 
-  return { featured, items, searching, searchLoading, status, error, retry };
+  return {
+    featured,
+    items,
+    searching,
+    searchLoading,
+    status,
+    error,
+    retry,
+    refresh,
+  };
 }

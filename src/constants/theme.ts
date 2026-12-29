@@ -7,7 +7,7 @@ export const Colors = {
     backgroundElement: "#F0F0F3",
     backgroundSelected: "#E0E1E6",
     textSecondary: "#60646C",
-    accent: "#208AEF",
+    accent: "#0038b8",
     error: "#D92626",
   },
   dark: {
