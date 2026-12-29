@@ -188,7 +188,10 @@ function toMultiItem(result: MultiResult): MediaItem | null {
   return null;
 }
 
-export async function getPopularMovies(locale: Locale): Promise<MediaItem[]> {
+export async function getPopularMovies(
+  locale: Locale,
+  forceRefresh = false,
+): Promise<MediaItem[]> {
   const request = buildRequest("/movie/popular", {
     language: tmdbLanguage(locale),
   });
@@ -199,13 +202,17 @@ export async function getPopularMovies(locale: Locale): Promise<MediaItem[]> {
       popularMoviesSchema,
       TTL.popular,
       request.init,
+      { forceRefresh },
     ),
     genreNames("movie", locale),
   ]);
   return data.results.map((movie) => toMovieItem(movie, genres));
 }
 
-export async function getPopularTv(locale: Locale): Promise<MediaItem[]> {
+export async function getPopularTv(
+  locale: Locale,
+  forceRefresh = false,
+): Promise<MediaItem[]> {
   const request = buildRequest("/tv/popular", {
     language: tmdbLanguage(locale),
   });
@@ -216,13 +223,17 @@ export async function getPopularTv(locale: Locale): Promise<MediaItem[]> {
       popularTvSchema,
       TTL.popular,
       request.init,
+      { forceRefresh },
     ),
     genreNames("tv", locale),
   ]);
   return data.results.map((show) => toTvItem(show, genres));
 }
 
-export async function getTrendingMovies(locale: Locale): Promise<MediaItem[]> {
+export async function getTrendingMovies(
+  locale: Locale,
+  forceRefresh = false,
+): Promise<MediaItem[]> {
   const request = buildRequest("/trending/movie/week", {
     language: tmdbLanguage(locale),
   });
@@ -233,6 +244,7 @@ export async function getTrendingMovies(locale: Locale): Promise<MediaItem[]> {
       trendingMoviesSchema,
       TTL.trending,
       request.init,
+      { forceRefresh },
     ),
     genreNames("movie", locale),
   ]);
@@ -276,6 +288,7 @@ export async function getOnTheAirTv(locale: Locale): Promise<MediaItem[]> {
 export async function searchMulti(
   locale: Locale,
   query: string,
+  forceRefresh = false,
 ): Promise<MediaItem[]> {
   const trimmed = query.trim();
   const request = buildRequest("/search/multi", {
@@ -289,6 +302,7 @@ export async function searchMulti(
     searchMultiSchema,
     TTL.search,
     request.init,
+    { forceRefresh },
   );
   return data.results
     .map(toMultiItem)

@@ -1,11 +1,12 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -41,8 +42,16 @@ export function HomeScreen() {
   const [filter, setFilter] = useState<MediaFilter>("all");
   const columns = useGridColumns();
   const cellWidth = useGridCellWidth(columns);
-  const { featured, items, searching, searchLoading, status, error, retry } =
-    useHome(query, filter);
+  const {
+    featured,
+    items,
+    searching,
+    searchLoading,
+    status,
+    error,
+    retry,
+    refresh,
+  } = useHome(query, filter);
   const {
     status: cinemasStatus,
     cinemas,
@@ -50,8 +59,27 @@ export function HomeScreen() {
     errorReason,
     enable,
     retry: retryCinemas,
+    refresh: refreshCinemas,
   } = useNearbyCinemas();
   const { show67, showNow } = useShake67();
+
+  // Pull-to-refresh spinner, driven here so both halves refresh together
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([refresh(), refreshCinemas()]);
+    setRefreshing(false);
+  }, [refresh, refreshCinemas]);
+
+  const refreshControl = (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      tintColor={theme.accent}
+      colors={[theme.accent]}
+    />
+  );
+
   const featuredItem = featured
     ? { media: featured, cinema: cinemas.length > 0 ? cinemas[0] : null }
     : null;
@@ -254,6 +282,9 @@ export function HomeScreen() {
                 keyExtractor={(item) => item.id}
                 numColumns={columns}
                 columnWrapperStyle={styles.gridRow}
+                // Bounce even on short content so the pull gesture always works
+                alwaysBounceVertical
+                refreshControl={refreshControl}
                 renderItem={({ item }) => (
                   <MediaCard item={item} width={cellWidth} />
                 )}
@@ -280,6 +311,8 @@ export function HomeScreen() {
               ListHeaderComponent={homeHeader}
               ListEmptyComponent={cinemasEmptyState}
               showsVerticalScrollIndicator={false}
+              alwaysBounceVertical
+              refreshControl={refreshControl}
               contentContainerStyle={[
                 styles.homeListContent,
                 { paddingBottom: BottomTabInset + insets.bottom + 24 },
