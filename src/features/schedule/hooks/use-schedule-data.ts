@@ -1,3 +1,4 @@
+import { getLocales } from "expo-localization";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useTranslation } from "@/i18n";
@@ -23,6 +24,8 @@ export function todayString(): string {
 // Upcoming movies from TMDB grouped by release date, plus shows on the air
 export function useScheduleData() {
   const { locale } = useTranslation();
+  // Release dates are per region, so upcoming movies use the device region
+  const region = getLocales()[0]?.regionCode ?? "PT";
   const [status, setStatus] = useState<ScheduleDataStatus>("loading");
   const [error, setError] = useState<ApiError | null>(null);
   const [movies, setMovies] = useState<MediaItem[]>([]);
@@ -30,7 +33,7 @@ export function useScheduleData() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getUpcomingMovies(locale), getOnTheAirTv(locale)])
+    Promise.all([getUpcomingMovies(locale, region), getOnTheAirTv(locale)])
       .then(([upcoming, onTheAir]) => {
         if (cancelled) return;
         setMovies(upcoming);
@@ -47,12 +50,12 @@ export function useScheduleData() {
     return () => {
       cancelled = true;
     };
-  }, [locale]);
+  }, [locale, region]);
 
   const retry = useCallback(() => {
     setStatus("loading");
     setError(null);
-    Promise.all([getUpcomingMovies(locale), getOnTheAirTv(locale)])
+    Promise.all([getUpcomingMovies(locale, region), getOnTheAirTv(locale)])
       .then(([upcoming, onTheAir]) => {
         setMovies(upcoming);
         setTv(onTheAir);
@@ -64,7 +67,7 @@ export function useScheduleData() {
         );
         setStatus("error");
       });
-  }, [locale]);
+  }, [locale, region]);
 
   const moviesByDate = useMemo<DateGroup[]>(() => {
     const today = todayString();

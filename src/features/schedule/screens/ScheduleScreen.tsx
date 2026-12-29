@@ -19,7 +19,7 @@ import { useTranslation } from "@/i18n";
 
 import { ScheduleCard } from "../components/ScheduleCard";
 import { useScheduleActions } from "../hooks/use-schedule";
-import { useScheduleCalendar } from "../hooks/use-schedule-calendar";
+import { toIsoDate, useScheduleCalendar } from "../hooks/use-schedule-calendar";
 import { todayString, useScheduleData } from "../hooks/use-schedule-data";
 import { useScheduleStore } from "../store";
 
@@ -44,10 +44,10 @@ function ScheduleContent() {
     monthLabel,
     formatHeaderDate,
     changeWeek,
-    selectMonth,
+    selectDate,
   } = useScheduleCalendar();
 
-  const { status, error, retry, moviesByDate } = useScheduleData();
+  const { status, error, retry, moviesByDate, tv } = useScheduleData();
   const reminders = useScheduleStore((state) => state.reminders);
   const writeError = useScheduleStore((state) => state.writeError);
   const hint = useScheduleStore((state) => state.hint);
@@ -55,8 +55,17 @@ function ScheduleContent() {
   const notice = writeError ?? hint;
 
   const handleSelectMonth = (date: Date) => {
-    selectMonth(date);
     setMonthPickerOpen(false);
+    const prefix = toIsoDate(date).slice(0, 7);
+    // Land on the first day of the month that has something planned, so
+    // picking a month never drops you on an empty day
+    const eventDates = [
+      ...moviesByDate.map((group) => group.date),
+      ...reminders.map((reminder) => reminder.date ?? todayString()),
+    ]
+      .filter((iso) => iso.startsWith(prefix))
+      .sort();
+    selectDate(eventDates[0] ?? toIsoDate(date));
   };
 
   const dayReminders = useMemo(
@@ -84,6 +93,36 @@ function ScheduleContent() {
     ],
     [dayReminders, dayMovies],
   );
+
+  // On-the-air shows have no single release date, so they get their own rail
+  // instead of being squeezed into the day list
+  const tvSection =
+    status === "ready" && tv.length > 0 ? (
+      <View style={styles.tvSection}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          {t("schedule.onTheAir")}
+        </Text>
+        <FlatList
+          horizontal
+          data={tv}
+          keyExtractor={(item) => item.id}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <View style={styles.tvCardWrap}>
+              <ScheduleCard
+                item={item}
+                onToggleReminder={(reminded) =>
+                  reminded
+                    ? void remove(item.id)
+                    : void add(item, item.releaseDate)
+                }
+              />
+            </View>
+          )}
+          contentContainerStyle={styles.tvCarousel}
+        />
+      </View>
+    ) : null;
 
   const hasEventOnDate = (iso: string) =>
     reminders.some((r) => (r.date ?? todayString()) === iso) ||
@@ -266,10 +305,19 @@ function ScheduleContent() {
         )}
 
         {status === "ready" && isEmpty && (
-          <View style={styles.center}>
-            <Text style={[styles.emptyTitle, { color: theme.text }]}>
-              {t("schedule.empty")}
-            </Text>
+          <View
+            style={[
+              styles.emptyWrap,
+              // The native tab bar floats over the content, so pad past it
+              { paddingBottom: BottomTabInset + insets.bottom + 24 },
+            ]}
+          >
+            <View style={styles.center}>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                {t("schedule.empty")}
+              </Text>
+            </View>
+            {tvSection}
           </View>
         )}
 
@@ -318,6 +366,7 @@ function ScheduleContent() {
                 )}
               </View>
             }
+            ListFooterComponent={tvSection ?? undefined}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
               styles.listContent,
@@ -526,6 +575,20 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingTop: 4,
+  },
+  emptyWrap: {
+    flex: 1,
+  },
+  tvSection: {
+    gap: 10,
+    marginTop: 20,
+  },
+  tvCardWrap: {
+    width: 320,
+  },
+  tvCarousel: {
+    gap: 12,
+    paddingRight: 16,
   },
   sectionHeader: {
     flexDirection: "row",

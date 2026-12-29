@@ -110,11 +110,17 @@ export function useScheduleCalendar() {
       next.setDate(next.getDate() + deltaWeeks * 7);
       return next;
     });
+    // Move the selected day
+    setSelectedDate((prev) => {
+      const d = new Date(`${prev}T00:00:00`);
+      d.setDate(d.getDate() + deltaWeeks * 7);
+      return toIsoDate(d);
+    });
   }, []);
 
-  const selectMonth = useCallback((date: Date) => {
-    setBaseDate(date);
-    setSelectedDate(toIsoDate(date));
+  const selectDate = useCallback((iso: string) => {
+    setBaseDate(new Date(`${iso}T00:00:00`));
+    setSelectedDate(iso);
   }, []);
 
   return {
@@ -126,6 +132,6 @@ export function useScheduleCalendar() {
     monthLabel,
     formatHeaderDate,
     changeWeek,
-    selectMonth,
+    selectDate,
   };
 }

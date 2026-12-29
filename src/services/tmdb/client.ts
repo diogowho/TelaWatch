@@ -251,13 +251,18 @@ export async function getTrendingMovies(
   return data.results.map((movie) => toMovieItem(movie, genres));
 }
 
-export async function getUpcomingMovies(locale: Locale): Promise<MediaItem[]> {
+export async function getUpcomingMovies(
+  locale: Locale,
+  region: string,
+): Promise<MediaItem[]> {
+  // Without a region TMDB mixes in movies releasing anywhere in the world
   const request = buildRequest("/movie/upcoming", {
     language: tmdbLanguage(locale),
+    region,
   });
   const [data, genres] = await Promise.all([
     fetchCached(
-      `tmdb:movie:upcoming:${locale}`,
+      `tmdb:movie:upcoming:${locale}:${region}`,
       request.url,
       upcomingMoviesSchema,
       TTL.upcoming,
