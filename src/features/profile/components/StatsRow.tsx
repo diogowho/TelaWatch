@@ -31,9 +31,7 @@ export function StatsRow({ stats }: { stats: ProfileStats }) {
   ];
 
   return (
-    <View
-      style={[styles.row, { backgroundColor: cardColor }]}
-    >
+    <View style={[styles.row, { backgroundColor: cardColor }]}>
       {items.map((item) => (
         <View key={item.labelKey} style={styles.stat}>
           <Text style={[styles.value, { color: theme.text }]}>

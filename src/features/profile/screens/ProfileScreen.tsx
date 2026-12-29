@@ -5,6 +5,7 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "@/i18n";
 import { BottomTabInset, MaxContentWidth } from "@/constants/theme";
 import { useContentMaxWidth } from "@/hooks/use-content-max-width";
+import { useGridCellWidth, useGridColumns } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate, GoogleButton, useGoogleSignIn } from "@/features/auth";
 
@@ -33,6 +34,9 @@ export function ProfileScreen() {
   } = useProfile();
   const { signInWithGoogle, errorKey } = useGoogleSignIn();
   const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
+  // same cell size for favs
+  const columns = useGridColumns();
+  const cellWidth = useGridCellWidth(columns);
 
   return (
     <AuthGate>
@@ -121,6 +125,7 @@ export function ProfileScreen() {
                       item={item}
                       editing={editingFavorites}
                       onRemove={() => removeFavorite(item.id)}
+                      width={cellWidth}
                     />
                   ))}
                 </View>
@@ -202,6 +207,8 @@ const styles = StyleSheet.create({
   },
   favorites: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     gap: 12,
   },
   favoritesEmpty: {

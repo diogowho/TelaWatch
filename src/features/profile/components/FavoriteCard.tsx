@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 
@@ -12,16 +13,25 @@ export function FavoriteCard({
   item,
   editing,
   onRemove,
+  width,
 }: {
   item: MediaItem;
   editing: boolean;
   onRemove: () => void;
+  width: number;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
 
   return (
-    <View style={styles.card}>
+    <Pressable
+      style={[styles.card, { width }]}
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+      disabled={editing} // dont open details when editing
+      onPress={() => router.push(`/details/${item.id}`)}
+    >
       <View style={styles.poster}>
         {item.posterUrl ? (
           // expo-image caches posters on disk, so repeated renders are instant
@@ -63,13 +73,12 @@ export function FavoriteCard({
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {item.title}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
     gap: 6,
   },
   poster: {
