@@ -133,6 +133,9 @@ dispositivo por omissão, com override nas Definições.
 falhas de rede, respostas inválidas (Zod) e caches corrompidas são tratadas
 explicitamente, nunca um ecrã em branco ou um spinner infinito.
 
+*AI Generativa.* Todas as alterações de código feitas por ou com ajuda de IA
+estão mencionadas na mensagem do commit correspondente.
+
 = Imagens do produto
 
 #figure(
