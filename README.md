@@ -79,7 +79,7 @@ Beyond the usual `git clone` + `npm install`:
      `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
    - The iOS URL scheme (`com.googleusercontent.apps.…`) is registered
      automatically by the google-signin config plugin in `app.json`.
-   - Android (pending): after the first Android build, register the app in
+   - Android: after the first Android build, register the app in
      Firebase with the debug keystore SHA-1:
      `keytool -exportcert -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`
    - **Cloud Firestore**: create a Firestore database in the Firebase console
