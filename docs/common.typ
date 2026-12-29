@@ -1,5 +1,4 @@
-// Shared styling for the TelaWatch docs (relatório + manual).
-
+// Shared styling
 #let accent = rgb("#208AEF")
 #let sans = ("SF Pro",)
 #let logo = "figuras/logo.svg"
@@ -11,15 +10,10 @@
   ("Diogo H. Santos", "2025123451"),
 )
 
-// Placeholder box for a screenshot that still has to be pasted in
-#let shot(caption, h: 7cm) = figure(
-  rect(
-    width: 70%,
-    height: h,
-    radius: 8pt,
-    fill: rgb("#F0F0F3"),
-    stroke: 0.5pt + gray,
-  )[#align(center + horizon)[#text(9pt, fill: gray)[inserir captura aqui]]],
+// Screenshot figure: file inside figuras/ plus caption, sized by height so
+// portrait phones and landscape tablets both fit the page
+#let shot(file, caption, h: 8cm) = figure(
+  image(file, height: h),
   caption: caption,
 )
 

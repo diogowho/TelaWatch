@@ -1,78 +1,116 @@
 #import "common.typ": *
 
-#show: project.with("TelaWatch — Manual de utilizador")
+#show: project.with("TelaWatch - Manual de utilizador")
 
 #align(center)[
   #image(logo, width: 3cm)
   #v(0.5cm)
-  #text(font: sans, 22pt, weight: "bold", fill: accent)[
-    Manual de utilizador — TelaWatch
-  ]
+  #text(font: sans, 22pt, weight: "bold", fill: accent)[Manual de utilizador - TelaWatch]
 ]
 
-= Instalar e abrir
+// Cada secção fica num bloco não quebrável: o título, os passos e a captura
+// ficam sempre na mesma página, nunca o título órfão na página anterior.
+#block(breakable: false)[
+  = Instalar e abrir
 
-1. Abrir a app TelaWatch no telemóvel (iOS ou Android).
-2. Na primeira vez, a app mostra o ecrã principal com sugestões. O separador *Home*
-   está aberto a todos; *Watchlist*, *Agenda* e *Perfil* pedem início de sessão.
+  1. Abrir a app TelaWatch no telemóvel (iOS ou Android).
+  2. Na primeira vez, a app mostra o ecrã principal com sugestões. O separador *Home*
+     está aberto a todos. *Watchlist*, *Agenda* e *Perfil* requerem início de sessão.
 
-#shot([Ecrã principal com destaque e populares da semana])
+  #shot("figuras/Home (PT) - iPhone.png", [Ecrã principal com destaque e populares da semana])
+]
 
-= Criar conta ou iniciar sessão
+#block(breakable: false)[
+  = Criar conta ou iniciar sessão
 
-1. Tocar num separador protegido (Watchlist, Agenda ou Perfil) abre a folha de início
-   de sessão.
-2. Escolher *Sign in with Google* ou, no iOS, *Sign in with Apple*.
-3. Ou tocar em "continuar sem sessão" para voltar ao Home.
+  1. Abrir um separador protegido (Watchlist, Agenda ou Perfil) abre o ecrã de início
+     de sessão.
+  2. Escolher *Sign in with Google* ou, no iOS, *Sign in with Apple* está também disponível.
+  3. Ou optar por "continuar sem sessão" para voltar à Home.
 
-= Pesquisar e abrir um filme ou série
+  #shot("figuras/Auth Gate - iPhone.png", [Ecrã de início de sessão com Google, Apple ou continuar sem sessão])
+]
 
-1. No Home, escrever na barra de pesquisa; os resultados podem filtrar-se por tipo
-   (Todos / Filmes / Séries).
-2. Tocar num cartão (ou no destaque) abre o ecrã de detalhe.
+#block(breakable: false)[
+  = Pesquisar e abrir um filme ou série
 
-= Ecrã de detalhe
+  1. Na Home, escrever na barra de pesquisa.
+  2. Os resultados podem filtrar-se por tipo (Todos / Filmes / Séries).
+  3. Clicar num cartão (ou no destaque) abre o ecrã de detalhes sobre o filme ou série.
 
-- Ver o trailer (abre no navegador interno), a classificação, o ano, a duração, o
-  género e o realizador.
-- Tocar nos botões de ação para marcar como *visto*, adicionar à *watchlist* ou aos
-  *favoritos*.
-- Ver o elenco e a secção *Onde ver* (streaming / aluguer / compra no teu país).
+  #shot("figuras/Search - iPhone.png", [Pesquisa com resultados e filtro por tipo])
+]
 
-#shot([Ecrã de detalhe com ações e "Onde ver"])
+#block(breakable: false)[
+  = Ecrã de detalhe
 
-= Watchlist
+  - Ver o trailer (abre o YouTube num browser in-app), a classificação, o ano, a duração, o
+    género, realizador e o elenco.
+  - Clicar nos botões de ação para marcar como *visto*, adicionar à *watchlist* ou aos
+    *favoritos*.
+  - Ver o elenco e a secção *Onde ver* (streaming / aluguar / compra no teu país).
 
-- O separador *Watchlist* mostra os títulos *A ver* e *Vistos* numa grelha.
-- Tocar no cartão "ver tudo" abre a lista completa com pesquisa.
+  #shot("figuras/Details - iPhone.png", [Ecrã de detalhe. Trailer, elenco e ações])
+]
 
-#shot([Watchlist — grelha de títulos a ver e vistos])
+#block(breakable: false)[
+  = Watchlist
 
-= Agenda e lembretes
+  - O separador *Watchlist* mostra os títulos *A ver* e *Vistos* em lista.
+  - Clicar no cartão "ver tudo" abre a lista completa com pesquisa.
 
-- O separador *Agenda* lista as próximas estreias (filmes) e as séries no ar.
-- Tocar no sino de um título cria um lembrete: recebes uma notificação local no dia
-  da estreia (as notificações push ativam-se nas Definições).
+  #shot("figuras/Watchlist - iPhone.png", [Watchlist. Títulos a ver e vistos])
+]
 
-= Cinemas perto de ti
+#block(breakable: false)[
+  = Agenda e lembretes
 
-- No Home, a secção *Cinemas perto de ti* pede permissão de localização e lista os
-  cinemas próximos (OpenStreetMap).
-- Tocar num cinema abre as direções no Apple Maps / Google Maps.
+  - O separador *Agenda* lista as próximas estreias (filmes) e as séries no ar.
+  - Clicar no sino cria um lembrete. Recebes uma notificação local no dia
+    da estreia (a permissão ativa-se nas Definições ou na primeira vez que cliques para adicionar um lembrete).
 
-= Perfil e favoritos
+  #shot("figuras/Schedule - iPhone.png", [Agenda. Próximas estreias e séries no ar com lembretes])
+]
 
-- O separador *Perfil* mostra a tua foto, nome, \@handle, bio, estatísticas e
-  favoritos.
-- Em *Definições* (botão no perfil) podes editar nome, handle e bio, mudar o tema, o
-  idioma e as notificações, e terminar sessão.
+#block(breakable: false)[
+  = Cinemas perto de ti
 
-#shot([Ecrã de perfil — foto, handle, bio, estatísticas e favoritos])
+  - Na Home, a secção *Cinemas perto de ti* pede permissão de localização e lista os
+    cinemas próximos (OpenStreetMap).
+  - Clicar num cinema mostra as direções no Apple Maps / Google Maps.
 
-= Notificações
+  #shot("figuras/Home (Cinemas) - iPhone.png", [Cinemas perto de ti, com a distância de cada um])
+]
 
-1. Tocar no sino no canto superior do Home abre a folha de notificações.
-2. Lá aparecem as push recebidas e os teus lembretes da Agenda.
-3. Tocar numa notificação de um título abre o seu detalhe.
+#block(breakable: false)[
+  = Perfil e favoritos
 
-#shot([Folha de notificações])
+  - O separador *Perfil* mostra a tua foto, nome, \@handle, bio, estatísticas e
+    favoritos.
+  - Em *Definições* (botão no perfil) podes editar nome, handle e bio, mudar o tema, o
+    idioma e as notificações, e terminar sessão.
+
+  #shot("figuras/Profile - iPhone.png", [Ecrã de perfil. Foto, handle, estatísticas e favoritos])
+
+  #shot("figuras/Settings (White) - iPhone.png", [Definições. Tema, idioma, permissões e terminar sessão])
+]
+
+#block(breakable: false)[
+  = Notificações
+
+  1. Clicar no sino no canto superior da Home abre a lista de notificações.
+  2. Lá aparecem os teus lembretes da Agenda.
+
+  #shot("figuras/Notifications - iPhone.png", [Lista de notificações com os lembretes da Agenda])
+]
+
+#block(breakable: false)[
+  = iPad e ecrãs dobráveis
+
+  A app adapta-se a ecrãs maiores e a outras orientações. No iPad a navegação passa
+  para o topo e o conteúdo ganha largura, e num telemóvel dobrável aberto os cartões
+  ficam lado a lado com a navegação numa barra lateral.
+
+  #shot("figuras/Home - iPad Pro.png", [Home num iPad Pro], h: 7cm)
+  #shot("figuras/Home - iPhone Duo.png", [Home num iPhone Duo aberto], h: 7cm)
+]

@@ -11,4 +11,5 @@ typst compile manual.typ           # gera manual.pdf
 
 Sem Nix: `typst compile relatorio.typ` diretamente, se tiveres o Typst instalado.
 
-Screenshots vão para `docs/figuras/` e substitui as caixas cinzentas nos `.typ`.
+As screenshots estão em `docs/figuras/` e são incluidos nos `.typ` com
+`#shot("figuras/...", [legenda])`.
