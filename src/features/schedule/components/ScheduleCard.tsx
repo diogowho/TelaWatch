@@ -18,7 +18,6 @@ export function ScheduleCard({
   item: MediaItem;
   dateLabel?: string;
   onToggleReminder: (reminded: boolean) => void;
-  width?: number;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -26,7 +25,8 @@ export function ScheduleCard({
   const reminder = useScheduleReminder(item.id);
   const reminded = reminder !== undefined;
 
-  const typeLabel = item.type === "movie" ? "Film" : "Series";
+  const typeLabel =
+    item.type === "movie" ? t("schedule.film") : t("schedule.series");
 
   return (
     <Pressable
@@ -86,7 +86,7 @@ export function ScheduleCard({
               name={
                 reminded
                   ? { ios: "bell.fill", android: "notifications" }
-                  : { ios: "ellipsis", android: "more_horiz" }
+                  : { ios: "plus", android: "add" }
               }
               size={18}
               tintColor={reminded ? theme.accent : theme.textSecondary}
@@ -120,7 +120,9 @@ export function ScheduleCard({
             style={[styles.footerText, { color: theme.textSecondary }]}
             numberOfLines={1}
           >
-            {reminded ? "Reminder on" : "Tap card for details"}
+            {reminded
+              ? t("schedule.reminderOn")
+              : t("schedule.tapCardForDetails")}
           </Text>
         </View>
       </View>
