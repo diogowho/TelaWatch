@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
 import { getLocales } from "expo-localization";
+import { useCallback, useEffect, useState } from "react";
 
 import { useTranslation } from "@/i18n";
 import { ApiError } from "@/services/api";
@@ -7,6 +7,13 @@ import { getMediaDetails } from "@/services/tmdb";
 import type { MediaDetails } from "@/types/media";
 
 export type DetailsStatus = "loading" | "ready" | "error";
+
+export function formatRuntime(minutes: number | null): string | null {
+  if (!minutes || minutes <= 0) return null;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`;
+}
 
 // Loads the full details for a "movie-123" / "tv-456" id. Watch providers and
 // the age rating are per country, so they use the device region

@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import * as WebBrowser from "expo-web-browser";
 import {
   ActivityIndicator,
   FlatList,
@@ -14,74 +15,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MaxContentWidth } from "@/constants/theme";
 import { useAuth } from "@/features/auth";
+import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 import { useWatchlistActions, useWatchlistEntry } from "@/features/watchlist";
 import { useContentMaxWidth } from "@/hooks/use-content-max-width";
 import { useTheme } from "@/hooks/use-theme";
 import { useTranslation } from "@/i18n";
-import type { WatchProvider } from "@/types/media";
 
 import { CastCard } from "../components/CastCard";
-import { useMediaDetails } from "../hooks/use-media-details";
-
-function formatRuntime(minutes: number | null): string | null {
-  if (!minutes || minutes <= 0) return null;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`;
-}
-
-function ProviderCard({
-  provider,
-  subtitle,
-}: {
-  provider: WatchProvider;
-  subtitle: string;
-}) {
-  const theme = useTheme();
-  return (
-    <View
-      style={[
-        styles.providerCard,
-        { backgroundColor: theme.backgroundElement },
-      ]}
-    >
-      {provider.logoUrl ? (
-        <Image
-          source={{ uri: provider.logoUrl }}
-          style={styles.providerLogo}
-          contentFit="cover"
-          transition={150}
-        />
-      ) : (
-        <View
-          style={[
-            styles.providerLogo,
-            styles.providerFallback,
-            { backgroundColor: theme.background },
-          ]}
-        >
-          <Text style={[styles.providerInitial, { color: theme.accent }]}>
-            {provider.name.charAt(0)}
-          </Text>
-        </View>
-      )}
-      <View style={styles.providerInfo}>
-        <Text
-          style={[styles.providerName, { color: theme.text }]}
-          numberOfLines={1}
-        >
-          {provider.name}
-        </Text>
-        <Text
-          style={[styles.providerSubtitle, { color: theme.textSecondary }]}
-          numberOfLines={1}
-        >
-          {subtitle}
-        </Text>
-      </View>
-    </View>
-  );
-}
+import { ProviderCard } from "../components/ProviderCard";
+import { formatRuntime, useMediaDetails } from "../hooks/use-media-details";
 
 export function DetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -92,9 +34,36 @@ export function DetailsScreen() {
   const { user } = useAuth();
   const { status, error, details, retry } = useMediaDetails(id);
   const watchlistEntry = useWatchlistEntry(id);
-  const { add: addToWatchlist, remove: removeFromWatchlist } =
-    useWatchlistActions();
+  const favorite = useFavoriteEntry(id);
+  const {
+    add: addToWatchlist,
+    remove: removeFromWatchlist,
+    setStatus: setWatchStatus,
+  } = useWatchlistActions();
+  const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
   const contentMaxWidth = useContentMaxWidth(MaxContentWidth);
+
+  const isWatched = watchlistEntry?.status === "watched";
+
+  const openTrailer = () => {
+    if (!details?.trailerKey) return;
+    // In-app browser sheet (SFSafariViewController on iOS, Custom Tab on
+    // Android) instead of jumping out to the YouTube app
+    void WebBrowser.openBrowserAsync(
+      `https://www.youtube.com/watch?v=${details.trailerKey}`,
+    );
+  };
+
+  const onWatchedPress = () => {
+    if (!details) return;
+    if (watchlistEntry?.status === "watched") {
+      void setWatchStatus(id, "watching");
+    } else if (watchlistEntry) {
+      void setWatchStatus(id, "watched");
+    } else {
+      void addToWatchlist(details.media, "watched");
+    }
+  };
 
   const onWatchlistPress = () => {
     if (!details) return;
@@ -102,6 +71,15 @@ export function DetailsScreen() {
       void removeFromWatchlist(id);
     } else {
       void addToWatchlist(details.media, "watching");
+    }
+  };
+
+  const onFavoritePress = () => {
+    if (!details) return;
+    if (favorite) {
+      void removeFavorite(id);
+    } else {
+      void addFavorite(details.media);
     }
   };
 
@@ -190,6 +168,21 @@ export function DetailsScreen() {
                   ]}
                 />
               )}
+              {details.trailerKey !== null && (
+                <Pressable
+                  onPress={openTrailer}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("details.trailer")}
+                  style={styles.trailerButton}
+                >
+                  <SymbolView
+                    name={{ ios: "play.circle.fill", android: "play_circle" }}
+                    size={22}
+                    tintColor="#ffffff"
+                  />
+                  <Text style={styles.trailerText}>{t("details.trailer")}</Text>
+                </Pressable>
+              )}
             </View>
 
             <View style={styles.titleRow}>
@@ -199,6 +192,33 @@ export function DetailsScreen() {
               >
                 {details.media.title}
               </Text>
+              {user && (
+                <Pressable
+                  onPress={onFavoritePress}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    favorite
+                      ? t("favorites.remove", { title: details.media.title })
+                      : t("favorites.add")
+                  }
+                  accessibilityState={{ selected: favorite !== undefined }}
+                  hitSlop={10}
+                  style={[
+                    styles.favoriteButton,
+                    { backgroundColor: theme.backgroundElement },
+                  ]}
+                >
+                  <SymbolView
+                    name={
+                      favorite
+                        ? { ios: "heart.fill", android: "favorite" }
+                        : { ios: "heart", android: "favorite_border" }
+                    }
+                    size={22}
+                    tintColor={favorite ? theme.accent : theme.textSecondary}
+                  />
+                </Pressable>
+              )}
             </View>
 
             <Text style={[styles.metaLine, { color: theme.textSecondary }]}>
@@ -295,6 +315,14 @@ export function DetailsScreen() {
                 <Pressable
                   onPress={onWatchlistPress}
                   accessibilityRole="button"
+                  accessibilityLabel={
+                    watchlistEntry
+                      ? t("watchlist.remove", { title: details.media.title })
+                      : t("watchlist.add")
+                  }
+                  accessibilityState={{
+                    selected: watchlistEntry !== undefined,
+                  }}
                   style={[
                     styles.primaryButton,
                     { backgroundColor: theme.accent },
@@ -303,8 +331,8 @@ export function DetailsScreen() {
                   <SymbolView
                     name={
                       watchlistEntry
-                        ? { ios: "checkmark.circle", android: "check_circle" }
-                        : { ios: "calendar.badge.plus", android: "event" }
+                        ? { ios: "bookmark.fill", android: "bookmark" }
+                        : { ios: "bookmark", android: "bookmark_border" }
                     }
                     size={18}
                     tintColor="#ffffff"
@@ -313,6 +341,47 @@ export function DetailsScreen() {
                     {watchlistEntry
                       ? t("watchlist.remove", { title: details.media.title })
                       : t("watchlist.add")}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={onWatchedPress}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isWatched
+                      ? t("watchlist.markWatching")
+                      : t("watchlist.markWatched")
+                  }
+                  accessibilityState={{ selected: isWatched }}
+                  style={[
+                    styles.secondaryButton,
+                    { backgroundColor: theme.backgroundElement },
+                  ]}
+                >
+                  <SymbolView
+                    name={
+                      isWatched
+                        ? {
+                            ios: "checkmark.circle.fill",
+                            android: "check_circle",
+                          }
+                        : {
+                            ios: "checkmark.circle",
+                            android: "add_circle",
+                          }
+                    }
+                    size={18}
+                    tintColor={isWatched ? theme.accent : theme.textSecondary}
+                  />
+                  <Text
+                    style={[
+                      styles.secondaryButtonText,
+                      { color: isWatched ? theme.accent : theme.text },
+                    ]}
+                  >
+                    {isWatched
+                      ? t("watchlist.markWatching")
+                      : t("watchlist.markWatched")}
                   </Text>
                 </Pressable>
               </View>
@@ -382,6 +451,21 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     padding: 12,
   },
+  trailerButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    backgroundColor: "rgba(0,0,0,0.55)",
+  },
+  trailerText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -393,6 +477,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 28,
     fontWeight: "800",
+  },
+  favoriteButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: "center",
+    justifyContent: "center",
   },
   metaLine: {
     fontSize: 13,
@@ -435,38 +526,6 @@ const styles = StyleSheet.create({
   carouselContent: {
     gap: 12,
   },
-  providerCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 14,
-    minWidth: 160,
-  },
-  providerLogo: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-  },
-  providerFallback: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  providerInitial: {
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  providerInfo: {
-    flexShrink: 1,
-  },
-  providerName: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  providerSubtitle: {
-    fontSize: 12,
-  },
   bottomActions: {
     marginTop: 8,
     gap: 10,
@@ -481,6 +540,18 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  secondaryButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 50,
+    borderRadius: 14,
+  },
+  secondaryButtonText: {
     fontSize: 15,
     fontWeight: "700",
   },
