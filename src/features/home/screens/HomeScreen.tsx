@@ -186,9 +186,6 @@ export function HomeScreen() {
                 contentPosition="left"
               />
             </Pressable>
-            <Text style={[styles.tagline, { color: theme.accent }]}>
-              {t("home.tagline")}
-            </Text>
           </View>
           <Pressable
             onPress={() => router.push("/notifications")}
@@ -328,11 +325,6 @@ const styles = StyleSheet.create({
   logoImage: {
     width: 120,
     height: 28,
-  },
-  tagline: {
-    fontSize: 30,
-    fontWeight: "bold",
-    textAlign: "left",
   },
   notificationButton: {
     width: 44,

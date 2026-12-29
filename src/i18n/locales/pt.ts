@@ -14,7 +14,6 @@ export default {
   "notifications.emptyHint":
     "Os lembretes que adicionares na Agenda aparecem aqui",
   "home.featured": "Destaque",
-  "home.tagline": "Encontra a tua próxima história.",
   "home.onTheBigScreen": "No grande ecrã",
   "home.popularThisWeek": "Popular esta semana",
   "home.cinemas": "Cinemas perto de ti",

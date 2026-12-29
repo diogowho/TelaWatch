@@ -14,7 +14,6 @@ export default {
   "notifications.emptyHint":
     "Reminders you add on the Schedule tab show up here",
   "home.featured": "Featured",
-  "home.tagline": "Find your next story.",
   "home.onTheBigScreen": "On the big screen",
   "home.popularThisWeek": "Popular this week",
   "home.cinemas": "Cinemas near you",
