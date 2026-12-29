@@ -5,7 +5,6 @@ import {
   FlatList,
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -22,7 +21,9 @@ import { useScheduleActions } from "../hooks/use-schedule";
 import { todayString, useScheduleData } from "../hooks/use-schedule-data";
 import { useScheduleStore } from "../store";
 
-type TabKey = "upcoming" | "watched";
+function CardSeparator() {
+  return <View style={styles.cardSeparator} />;
+}
 
 function toIsoDate(d: Date): string {
   const year = d.getFullYear();
@@ -31,11 +32,12 @@ function toIsoDate(d: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function getWeekDays(baseDate: Date) {
+function getWeekDays(baseDate: Date, locale: string) {
   const day = baseDate.getDay();
   const diffToMonday = day === 0 ? -6 : 1 - day;
   const monday = new Date(baseDate);
   monday.setDate(baseDate.getDate() + diffToMonday);
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
 
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday);
@@ -43,7 +45,7 @@ function getWeekDays(baseDate: Date) {
     return {
       iso: toIsoDate(d),
       dayNumber: d.getDate(),
-      weekdayShort: d.toLocaleDateString("en-US", { weekday: "narrow" }),
+      weekdayShort: formatter.format(d),
     };
   });
 }
@@ -74,7 +76,6 @@ function ScheduleContent() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
-  const [activeTab, setActiveTab] = useState<TabKey>("upcoming");
   const [baseDate, setBaseDate] = useState<Date>(() => new Date());
   const [selectedDate, setSelectedDate] = useState<string>(todayString());
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -86,7 +87,10 @@ function ScheduleContent() {
   const { add, remove, dismissError } = useScheduleActions();
   const notice = writeError ?? hint;
 
-  const weekDays = useMemo(() => getWeekDays(baseDate), [baseDate]);
+  const weekDays = useMemo(
+    () => getWeekDays(baseDate, locale),
+    [baseDate, locale],
+  );
   const monthOptions = useMemo(
     () => getMonthOptions(new Date(), locale),
     [locale],
@@ -136,12 +140,28 @@ function ScheduleContent() {
     return group ? group.items : [];
   }, [moviesByDate, selectedDate]);
 
+  const dayListItems = useMemo(
+    () => [
+      ...dayReminders.map((reminder) => ({
+        kind: "reminder" as const,
+        key: `rem-${reminder.id}`,
+        reminder,
+      })),
+      ...dayMovies.map((item) => ({
+        kind: "movie" as const,
+        key: String(item.id),
+        item,
+      })),
+    ],
+    [dayReminders, dayMovies],
+  );
+
   const hasEventOnDate = (iso: string) =>
-    reminders.some((r) => r.date === iso) ||
+    reminders.some((r) => (r.date ?? todayString()) === iso) ||
     moviesByDate.some((g) => g.date === iso);
 
   const totalForDay = dayReminders.length + dayMovies.length;
-  const isEmpty = activeTab === "watched" || totalForDay === 0;
+  const isEmpty = totalForDay === 0;
 
   return (
     <View
@@ -156,21 +176,9 @@ function ScheduleContent() {
             {t("schedule.title")}
           </Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Good stories. Time well spent.
+            {t("schedule.tagline")}
           </Text>
         </View>
-        <Pressable
-          onPress={() => {}}
-          accessibilityRole="button"
-          accessibilityLabel="Add to schedule"
-          style={[styles.addButton, { backgroundColor: theme.accent }]}
-        >
-          <SymbolView
-            name={{ ios: "plus", android: "add" }}
-            size={22}
-            tintColor="#ffffff"
-          />
-        </Pressable>
       </View>
 
       <View style={styles.monthRow}>
@@ -178,7 +186,7 @@ function ScheduleContent() {
           onPress={() => setMonthPickerOpen(true)}
           style={styles.monthSelector}
           accessibilityRole="button"
-          accessibilityLabel="Select month"
+          accessibilityLabel={t("schedule.selectMonth")}
         >
           <Text style={[styles.monthText, { color: theme.text }]}>
             {monthLabel}
@@ -209,7 +217,7 @@ function ScheduleContent() {
             <SymbolView
               name={{ ios: "chevron.right", android: "chevron_right" }}
               size={18}
-              tintColor={theme.text}
+              tintColor={theme.textSecondary}
             />
           </Pressable>
         </View>
@@ -270,55 +278,11 @@ function ScheduleContent() {
       </View>
 
       <View style={styles.pillsRow}>
-        <Pressable
-          onPress={() => setActiveTab("upcoming")}
-          style={[
-            styles.pill,
-            {
-              backgroundColor:
-                activeTab === "upcoming"
-                  ? theme.accent
-                  : theme.backgroundElement,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              styles.pillText,
-              {
-                color:
-                  activeTab === "upcoming" ? "#ffffff" : theme.textSecondary,
-              },
-            ]}
-          >
-            Upcoming · {totalForDay}
+        <View style={[styles.pill, { backgroundColor: theme.accent }]}>
+          <Text style={[styles.pillText, { color: "#ffffff" }]}>
+            {t("schedule.upcoming")} · {totalForDay}
           </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => setActiveTab("watched")}
-          style={[
-            styles.pill,
-            {
-              backgroundColor:
-                activeTab === "watched"
-                  ? theme.accent
-                  : theme.backgroundElement,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              styles.pillText,
-              {
-                color:
-                  activeTab === "watched" ? "#ffffff" : theme.textSecondary,
-              },
-            ]}
-          >
-            Watched
-          </Text>
-        </Pressable>
+        </View>
       </View>
 
       {notice !== null && (
@@ -374,23 +338,45 @@ function ScheduleContent() {
       {status === "ready" && isEmpty && (
         <View style={styles.center}>
           <Text style={[styles.emptyTitle, { color: theme.text }]}>
-            {activeTab === "watched"
-              ? "No watched titles yet"
-              : t("schedule.empty")}
+            {t("schedule.empty")}
           </Text>
         </View>
       )}
 
       {status === "ready" && !isEmpty && (
-        <ScrollView
+        <FlatList
           style={styles.scroll}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.listContent,
-            { paddingBottom: BottomTabInset + insets.bottom + 24 },
-          ]}
-        >
-          <View style={styles.section}>
+          data={dayListItems}
+          keyExtractor={(entry) => entry.key}
+          renderItem={({ item: entry }) =>
+            entry.kind === "reminder" ? (
+              <ScheduleCard
+                item={entry.reminder.media}
+                dateLabel={
+                  entry.reminder.date
+                    ? formatHeaderDate(entry.reminder.date)
+                    : undefined
+                }
+                onToggleReminder={() => void remove(entry.reminder.id)}
+              />
+            ) : (
+              <ScheduleCard
+                item={entry.item}
+                dateLabel={
+                  entry.item.releaseDate
+                    ? formatHeaderDate(entry.item.releaseDate)
+                    : undefined
+                }
+                onToggleReminder={(reminded) =>
+                  reminded
+                    ? void remove(entry.item.id)
+                    : void add(entry.item, entry.item.releaseDate)
+                }
+              />
+            )
+          }
+          ItemSeparatorComponent={CardSeparator}
+          ListHeaderComponent={
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
                 {formatHeaderDate(selectedDate)}
@@ -401,66 +387,13 @@ function ScheduleContent() {
                 </Text>
               )}
             </View>
-
-            <View style={styles.cardsColumn}>
-              {dayReminders.map((reminder) => (
-                <ScheduleCard
-                  key={`rem-${reminder.id}`}
-                  item={reminder.media}
-                  dateLabel={
-                    reminder.date ? formatHeaderDate(reminder.date) : undefined
-                  }
-                  onToggleReminder={() => void remove(reminder.id)}
-                />
-              ))}
-
-              {dayMovies.map((item) => (
-                <ScheduleCard
-                  key={item.id}
-                  item={item}
-                  dateLabel={
-                    item.releaseDate
-                      ? formatHeaderDate(item.releaseDate)
-                      : undefined
-                  }
-                  onToggleReminder={(reminded) =>
-                    reminded
-                      ? void remove(item.id)
-                      : void add(item, item.releaseDate)
-                  }
-                />
-              ))}
-            </View>
-          </View>
-
-          <Pressable
-            style={[
-              styles.nudgeCard,
-              { backgroundColor: theme.backgroundElement },
-            ]}
-          >
-            <SymbolView
-              name={{ ios: "bell", android: "notifications" }}
-              size={20}
-              tintColor={theme.accent}
-            />
-            <View style={styles.nudgeTextWrap}>
-              <Text style={[styles.nudgeTitle, { color: theme.text }]}>
-                A little nudge before showtime
-              </Text>
-              <Text
-                style={[styles.nudgeSubtitle, { color: theme.textSecondary }]}
-              >
-                Reminders on · 30 minutes before each plan
-              </Text>
-            </View>
-            <SymbolView
-              name={{ ios: "chevron.right", android: "chevron_right" }}
-              size={16}
-              tintColor={theme.textSecondary}
-            />
-          </Pressable>
-        </ScrollView>
+          }
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: BottomTabInset + insets.bottom + 24 },
+          ]}
+        />
       )}
 
       <Modal
@@ -477,7 +410,7 @@ function ScheduleContent() {
             style={[styles.modalSheet, { backgroundColor: theme.background }]}
           >
             <Text style={[styles.modalTitle, { color: theme.text }]}>
-              Select month
+              {t("schedule.selectMonth")}
             </Text>
             <FlatList
               data={monthOptions}
@@ -548,13 +481,6 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     fontWeight: "500",
-  },
-  addButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
   },
   monthRow: {
     flexDirection: "row",
@@ -657,16 +583,13 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   listContent: {
-    gap: 20,
     paddingTop: 4,
-  },
-  section: {
-    gap: 10,
   },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "baseline",
     gap: 8,
+    marginBottom: 10,
   },
   sectionTitle: {
     fontSize: 15,
@@ -676,28 +599,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
-  cardsColumn: {
-    gap: 12,
-  },
-  nudgeCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 16,
-    marginTop: 4,
-  },
-  nudgeTextWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  nudgeTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  nudgeSubtitle: {
-    fontSize: 12,
+  cardSeparator: {
+    height: 12,
   },
   modalBackdrop: {
     flex: 1,
