@@ -29,7 +29,10 @@ export function useShake67() {
         const force = Math.sqrt(x * x + y * y + z * z);
         const now = Date.now();
 
-        if (force <= SHAKE_THRESHOLD || now - lastShakeAt.current < COOLDOWN_MS) {
+        if (
+          force <= SHAKE_THRESHOLD ||
+          now - lastShakeAt.current < COOLDOWN_MS
+        ) {
           return;
         }
         lastShakeAt.current = now;
