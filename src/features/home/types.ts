@@ -5,7 +5,7 @@ export type { Cinema } from "@/services/cinemas";
 
 export interface FeaturedItem {
   media: MediaItem;
-  /** Nearest real cinema, null until location loads or if none nearby */
+  /** Nearest real cinema, null until location loads or if none nearby 😒 */
   cinema: import("@/services/cinemas").Cinema | null;
 }
 

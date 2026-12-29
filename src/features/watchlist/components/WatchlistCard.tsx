@@ -7,20 +7,14 @@ import { useTranslation } from "@/i18n";
 import { useTheme } from "@/hooks/use-theme";
 import { useFavoriteEntry, useFavoritesActions } from "@/features/favorites";
 
-import type { WatchStatus, WatchlistEntry } from "../types";
+import type { WatchlistCardProps } from "../types";
 
 export function WatchlistCard({
   entry,
   onSetStatus,
   onRemove,
-  width = 120,
-}: {
-  entry: WatchlistEntry;
-  onSetStatus: (mediaId: string, status: WatchStatus) => void;
-  onRemove: (mediaId: string) => void;
-  /** Cell width, computed by the grid so 3 cards fit per row */
-  width?: number;
-}) {
+  width = "100%",
+}: WatchlistCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
@@ -28,12 +22,11 @@ export function WatchlistCard({
   const watching = status === "watching";
   const favorite = useFavoriteEntry(media.id);
   const { add: addFavorite, remove: removeFavorite } = useFavoritesActions();
-  const posterHeight = Math.round((width * 180) / 120);
 
   return (
-    <View style={[styles.card, { width }]}>
+    <View style={[styles.card, { width, backgroundColor: theme.background }]}>
       <Pressable
-        style={[styles.posterWrap, { width, height: posterHeight }]}
+        style={styles.posterWrap}
         accessibilityRole="button"
         accessibilityLabel={media.title}
         onPress={() => router.push(`/details/${media.id}`)}
@@ -42,7 +35,7 @@ export function WatchlistCard({
           // expo-image caches posters on disk, so repeated renders are instant
           <Image
             source={{ uri: media.posterUrl }}
-            style={[styles.poster, { width, height: posterHeight }]}
+            style={styles.poster}
             contentFit="cover"
             transition={150}
           />
@@ -51,8 +44,6 @@ export function WatchlistCard({
             style={[
               styles.poster,
               {
-                width,
-                height: posterHeight,
                 backgroundColor: media.posterColor,
               },
             ]}
@@ -60,33 +51,53 @@ export function WatchlistCard({
             <Text style={styles.posterInitial}>{media.title.charAt(0)}</Text>
           </View>
         )}
-        {/* Dark circles keep the icons readable over any poster */}
+      </Pressable>
+
+      <View style={styles.content}>
         <Pressable
-          style={styles.favoriteToggle}
-          accessibilityRole="button"
-          accessibilityLabel={
-            favorite
-              ? t("favorites.remove", { title: media.title })
-              : t("favorites.add")
-          }
-          hitSlop={6}
-          onPress={() =>
-            favorite ? void removeFavorite(media.id) : void addFavorite(media)
-          }
+          style={styles.info}
+          onPress={() => router.push(`/details/${media.id}`)}
         >
-          <SymbolView
-            name={
-              favorite
-                ? { ios: "heart.fill", android: "favorite" }
-                : { ios: "heart", android: "favorite_border" }
-            }
-            size={22}
-            tintColor={favorite ? theme.error : "#ffffff"}
-          />
+          <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
+            {media.title}
+          </Text>
+
+          <Text style={[styles.meta, { color: theme.textSecondary }]}>
+            {media.year > 0 ? media.year : "—"} · {media.rating.toFixed(1)}
+          </Text>
+
+          <Text style={[styles.status, { color: theme.textSecondary }]}>
+            {t(`watchlist.${status}`)}
+          </Text>
         </Pressable>
+
         <View style={styles.actions}>
           <Pressable
-            style={styles.action}
+            style={styles.actionButton}
+            accessibilityRole="button"
+            accessibilityLabel={
+              favorite
+                ? t("favorites.remove", { title: media.title })
+                : t("favorites.add")
+            }
+            hitSlop={6}
+            onPress={() =>
+              favorite ? void removeFavorite(media.id) : void addFavorite(media)
+            }
+          >
+            <SymbolView
+              name={
+                favorite
+                  ? { ios: "heart.fill", android: "favorite" }
+                  : { ios: "heart", android: "favorite_border" }
+              }
+              size={22}
+              tintColor={favorite ? theme.error : theme.textSecondary}
+            />
+          </Pressable>
+
+          <Pressable
+            style={styles.actionButton}
             accessibilityRole="button"
             accessibilityLabel={
               watching
@@ -105,75 +116,65 @@ export function WatchlistCard({
                   : { ios: "arrow.uturn.backward.circle.fill", android: "undo" }
               }
               size={22}
-              tintColor="#ffffff"
+              tintColor="#32a852"
             />
           </Pressable>
           <Pressable
-            style={styles.action}
+            style={styles.actionButton}
             accessibilityRole="button"
             accessibilityLabel={t("watchlist.remove", { title: media.title })}
             hitSlop={6}
             onPress={() => onRemove(media.id)}
           >
             <SymbolView
-              name={{ ios: "xmark.circle.fill", android: "cancel" }}
+              name={{ ios: "trash", android: "delete" }}
               size={22}
-              tintColor="#ffffff"
+              tintColor={theme.error}
             />
           </Pressable>
         </View>
-      </Pressable>
-      <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
-        {media.title}
-      </Text>
-      <Text style={[styles.meta, { color: theme.textSecondary }]}>
-        {media.year > 0 ? media.year : "—"} · {media.rating.toFixed(1)}
-      </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 11,
+    borderRadius: 16,
     gap: 6,
+    minHeight: 100,
   },
   posterWrap: {
+    width: 64,
+    height: 92,
     borderRadius: 12,
     overflow: "hidden",
   },
   poster: {
-    alignItems: "center",
-    justifyContent: "center",
+    width: "100%",
+    height: "100%",
   },
   posterInitial: {
     color: "#ffffff",
     fontSize: 32,
     fontWeight: "700",
   },
-  actions: {
-    position: "absolute",
-    top: 6,
-    right: 6,
-    gap: 6,
-  },
-  favoriteToggle: {
-    position: "absolute",
-    top: 6,
-    left: 6,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "rgba(0,0,0,0.45)",
+  content: {
+    flex: 1,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    minWidth: 0,
   },
-  action: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    alignItems: "center",
+  info: {
+    flex: 1,
     justifyContent: "center",
+    gap: 5,
+    minWidth: 0,
   },
   title: {
     fontSize: 13,
@@ -181,5 +182,16 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
+  },
+  status: {
+    fontSize: 12,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  actionButton: {
+    padding: 4,
   },
 });

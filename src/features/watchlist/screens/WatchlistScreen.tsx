@@ -14,11 +14,9 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
-import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { AuthGate } from "@/features/auth";
 
-import { SeeAllCard } from "../components/SeeAllCard";
 import { WatchlistCard } from "../components/WatchlistCard";
 import { useWatchlistActions } from "../hooks/use-watchlist";
 import { useWatchlistStore } from "../store";
@@ -42,7 +40,6 @@ function WatchlistContent() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const cellWidth = useGridCellWidth(3);
   const [typeFilter, setTypeFilter] = useState<WatchlistTypeFilter>("all");
   const entries = useWatchlistStore((state) => state.entries);
   const status = useWatchlistStore((state) => state.status);
@@ -168,31 +165,44 @@ function WatchlistContent() {
                     {t(section.labelKey)}
                   </Text>
                   {/* Up to 5 cards, plus "see all" when the section is full */}
-                  <View style={styles.grid}>
+                  <View style={styles.cards}>
                     {section.items.slice(0, 5).map((entry) => (
                       <WatchlistCard
-                        key={entry.id}
+                        key={entry.media.id}
                         entry={entry}
-                        width={cellWidth}
-                        onSetStatus={(mediaId, nextStatus) =>
-                          void setStatus(mediaId, nextStatus)
-                        }
-                        onRemove={(mediaId) => void remove(mediaId)}
+                        onSetStatus={setStatus}
+                        onRemove={remove}
                       />
                     ))}
-                    {section.items.length >= 5 && (
-                      <SeeAllCard
-                        count={section.items.length}
-                        width={cellWidth}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/watchlist-section",
-                            params: { status: section.status },
-                          })
-                        }
-                      />
-                    )}
                   </View>
+                  {section.items.length >= 5 && (
+                    <Pressable
+                      style={[
+                        styles.seeAllButton,
+                        { borderColor: theme.accent },
+                      ]}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/watchlist-section",
+                          params: { status: section.status },
+                        })
+                      }
+                    >
+                      <Text
+                        style={[styles.seeAllText, { color: theme.accent }]}
+                      >
+                        {t("watchlist.seeAll", { count: section.items.length })}
+                      </Text>
+                      <SymbolView
+                        name={{
+                          ios: "chevron.right",
+                          android: "chevron_right",
+                        }}
+                        size={16}
+                        tintColor={theme.accent}
+                      />
+                    </Pressable>
+                  )}
                 </View>
               ),
           )}
@@ -213,10 +223,9 @@ export function WatchlistScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 16,
-    gap: 12,
+    padding: 20,
+    gap: 20,
   },
-  // Bound the list frame to the space left by the header, so it scrolls
   scroll: {
     flex: 1,
   },
@@ -243,7 +252,7 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     flex: 1,
-    color: "#ffffff",
+    color: "#FFFFFF",
     fontSize: 13,
   },
   center: {
@@ -263,7 +272,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   retryText: {
-    color: "#ffffff",
+    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "600",
   },
@@ -277,7 +286,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   listContent: {
-    gap: 20,
+    gap: 24,
     paddingBottom: 24,
   },
   section: {
@@ -287,9 +296,21 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "600",
   },
-  grid: {
+  cards: {
+    flexDirection: "column",
+    gap: 14,
+  },
+  seeAllButton: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  seeAllText: {
+    fontSize: 14,
+    fontWeight: "600",
   },
 });

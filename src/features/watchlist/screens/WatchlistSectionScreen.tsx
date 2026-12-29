@@ -13,7 +13,6 @@ import { SymbolView } from "expo-symbols";
 
 import { useTranslation } from "@/i18n";
 import { BottomTabInset } from "@/constants/theme";
-import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { useTheme } from "@/hooks/use-theme";
 import { SearchBar } from "@/components/search-bar";
 import { AuthGate } from "@/features/auth";
@@ -31,7 +30,6 @@ function WatchlistSectionContent() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const cellWidth = useGridCellWidth(3);
   const [query, setQuery] = useState("");
   const entries = useWatchlistStore((state) => state.entries);
   const storeStatus = useWatchlistStore((state) => state.status);
@@ -95,22 +93,22 @@ function WatchlistSectionContent() {
         <FlatList
           data={items}
           keyExtractor={(entry) => entry.id}
-          numColumns={3}
-          columnWrapperStyle={styles.gridRow}
+          numColumns={1}
           renderItem={({ item }) => (
             <WatchlistCard
               entry={item}
-              width={cellWidth}
+              width="100%"
               onSetStatus={(mediaId, nextStatus) =>
                 void setStatus(mediaId, nextStatus)
               }
               onRemove={(mediaId) => void remove(mediaId)}
             />
           )}
-          contentContainerStyle={{
-            gap: 12,
-            paddingBottom: BottomTabInset + insets.bottom + 24,
-          }}
+          contentContainerStyle={[
+            styles.list,
+            { paddingBottom: BottomTabInset + insets.bottom + 24 },
+          ]}
+          showsVerticalScrollIndicator={false}
         />
       )}
     </View>
@@ -128,7 +126,7 @@ export function WatchlistSectionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 16,
+    padding: 12,
     gap: 12,
   },
   header: {
@@ -154,8 +152,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlign: "center",
   },
-  gridRow: {
+  list: {
     gap: 12,
-    marginBottom: 12,
   },
 });

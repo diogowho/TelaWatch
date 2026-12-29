@@ -39,6 +39,7 @@ All dependencies are MIT-licensed unless noted. Expo packages live in the
 | expo-localization                                                                                                                  | MIT        | Device locale detection                                                                                                                                                  |
 | expo-location                                                                                                                      | MIT        | Device location (cinemas near you)                                                                                                                                       |
 | expo-notifications                                                                                                                 | MIT        | Local & push notifications (permission toggle in Settings)                                                                                                               |
+| expo-sensors                                                                                                                       | MIT        | Accelerometer shake detection (Home screen 67 easter egg)                                                                                                                |
 | [expo-apple-authentication](https://github.com/expo/expo/tree/main/packages/expo-apple-authentication)                             | MIT        | Native Sign in with Apple button + credentials (iOS only)                                                                                                                |
 | [expo-crypto](https://github.com/expo/expo/tree/main/packages/expo-crypto)                                                         | MIT        | SHA-256 hashing for the Apple sign-in nonce                                                                                                                              |
 | expo-constants, expo-device, expo-linking, expo-system-ui, expo-status-bar, expo-web-browser                                       | MIT        | Platform plumbing                                                                                                                                                        |
@@ -119,6 +120,7 @@ npm run format     # prettier
 - [x] Watchlist tracking (watched / currently watching, synced with Cloud Firestore)
 - [x] Favorites (stored in Cloud Firestore, shown on Profile)
 - [x] Schedule (upcoming movies & on-the-air TV from TMDB, reminders in Firestore)
+    - [x] Local notifications
 - [x] Cinemas near you (device location + OpenStreetMap Overpass)
 - [x] Details screen for movies & TV shows (backdrop, trailer, meta, cast, watch providers)
 - [x] Settings (theme override, language, notifications)

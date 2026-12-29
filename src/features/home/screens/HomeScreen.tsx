@@ -22,8 +22,10 @@ import { CinemaCard } from "../components/CinemaCard";
 import { FeaturedCard } from "../components/FeaturedCard";
 import { FilterChips } from "../components/FilterChips";
 import { MediaCard } from "../components/MediaCard";
+import { SixSevenOverlay } from "../components/SixSevenOverlay";
 import { useHome } from "../hooks/use-home";
 import { useNearbyCinemas } from "../hooks/use-nearby-cinemas";
+import { useShake67 } from "../hooks/use-shake-67";
 import type { MediaFilter } from "../types";
 
 function CinemaSeparator() {
@@ -49,6 +51,7 @@ export function HomeScreen() {
     enable,
     retry: retryCinemas,
   } = useNearbyCinemas();
+  const { show67, showNow } = useShake67();
   const featuredItem = featured
     ? { media: featured, cinema: cinemas.length > 0 ? cinemas[0] : null }
     : null;
@@ -172,12 +175,17 @@ export function HomeScreen() {
       <View style={styles.innerContainer}>
         <View style={styles.header}>
           <View style={styles.topBar}>
-            <Image
-              style={styles.logoImage}
-              source={require("@/assets/tele.png")}
-              contentFit="contain"
-              contentPosition="left"
-            />
+            <Pressable
+              onLongPress={__DEV__ ? showNow : undefined}
+              delayLongPress={400}
+            >
+              <Image
+                style={styles.logoImage}
+                source={require("@/assets/tele.png")}
+                contentFit="contain"
+                contentPosition="left"
+              />
+            </Pressable>
             <Text style={[styles.tagline, { color: theme.accent }]}>
               {t("home.tagline")}
             </Text>
@@ -279,6 +287,8 @@ export function HomeScreen() {
             />
           ))}
       </View>
+
+      {show67 && <SixSevenOverlay />}
     </View>
   );
 }

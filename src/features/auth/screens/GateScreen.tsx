@@ -14,10 +14,10 @@ import { useGoogleSignIn } from "../hooks/use-google-sign-in";
 import { useAuth } from "../hooks/use-auth";
 import { markGateDismissedByGesture } from "../gate-state";
 
-// Presented as a native formSheet
+// Presented as a native formSheet 😎
 // a big rounded sheet that slides up from
 // the bottom. Any button marks its choice before leaving, so only a swipe
-// down (which pops this screen) is treated as "dismissed without choosing"
+// down (which pops this screen) is treated as "dismissed without choosing" 👍
 export function GateScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
